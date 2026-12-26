@@ -45,8 +45,9 @@ HEADER_WORDS: dict[str, tuple[str, ...]] = {
     "client_code": ("^material$", "codigo cliente", "codigo sap", "matricula"),
     "name": ("nombre", "texto breve", "producto", "descripcion", "description", "equipo", "articulo", "detalle", "modelo", "material"),
     "description": ("descripcion", "description", "detalle", "caracteristicas", "especificaciones", "observaciones"),
-    "cost": ("costo", "coste", "cost", "precio compra", "precio de compra", "precio proveedor"),
-    "price": ("precio venta", "precio de venta", "pvp", "precio unitario", "precio lista", "precio de lista", "p unitario", "p unit", "p u", "pu", "precio", "price"),
+    # En las listas de la empresa, «p unit» es lo que cuesta el material, sin IGV.
+    "cost": ("costo", "coste", "cost", "precio compra", "precio de compra", "precio proveedor", "p unitario", "p unit", "p u", "pu"),
+    "price": ("precio venta", "precio de venta", "pvp", "precio unitario", "precio lista", "precio de lista", "precio", "price"),
     "quantity": ("cantidad", "cant", "qty", "quantity"),
     "brand": ("marca", "fabricante", "brand"),
     "category": ("categoria", "familia", "linea", "rubro", "grupo", "tipo", "category"),
@@ -302,6 +303,14 @@ class _Catalog:
         return product
 
 
+def apply_markup(values: dict[str, Any], options: ImportOptions) -> None:
+    """Calcula el precio de venta desde el costo si el Excel no trae precio."""
+    if "price" not in values and "cost" in values and options.markup_percent is not None:
+        values["price"] = (values["cost"] * (1 + options.markup_percent / 100)).quantize(
+            UNIT_PRICE, ROUND_HALF_UP
+        )
+
+
 def import_products(db: Session, content: bytes, options: ImportOptions) -> dict[str, Any]:
     catalog = _Catalog(db)
     result = {"created": 0, "updated": 0, "unchanged": 0, "without_price": 0}
@@ -315,10 +324,7 @@ def import_products(db: Session, content: bytes, options: ImportOptions) -> dict
         values.pop("quantity", None)
         if options.brand:
             values.setdefault("brand", options.brand)
-        if "price" not in values and "cost" in values and options.markup_percent is not None:
-            values["price"] = (values["cost"] * (1 + options.markup_percent / 100)).quantize(
-                UNIT_PRICE, ROUND_HALF_UP
-            )
+        apply_markup(values, options)
 
         product = catalog.find(values)
         if product is not None and id(product) in seen:
@@ -394,6 +400,7 @@ def read_order(db: Session, content: bytes, options: ImportOptions) -> dict[str,
             issues.append({"row": number, "message": "La cantidad es cero."})
             continue
 
+        apply_markup(values, options)
         product = catalog.find_for_order(values)
         price, currency, source = Decimal(0), options.currency, "none"
         if values.get("price"):
@@ -409,6 +416,8 @@ def read_order(db: Session, content: bytes, options: ImportOptions) -> dict[str,
                 "unit": values.get("unit") or (product.unit if product else "und"),
                 "quantity": quantity,
                 "unit_price": price,
+                "unit_cost": values.get("cost"),
+                "cost_currency": values["currency"] if "cost" in values else None,
                 "currency": currency,
                 "price_source": source,
             }

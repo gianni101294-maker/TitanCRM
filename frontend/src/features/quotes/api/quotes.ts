@@ -75,6 +75,7 @@ export interface QuoteSave {
     unit: string;
     quantity: string;
     unit_price: string;
+    unit_cost: string | null;
   }[];
 }
 

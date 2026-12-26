@@ -44,7 +44,12 @@ def get_quote(quote_id: int, db: Db, current_user: AuthenticatedCommercialUser):
 @router.post("", response_model=QuoteResponse, status_code=status.HTTP_201_CREATED)
 def create_quote(payload: QuoteSave, db: Db, current_user: AuthenticatedCommercialUser):
     try:
-        quote = quote_service.save_quote(db, payload, user_id=current_user.id)
+        quote = quote_service.save_quote(
+            db,
+            payload,
+            user_id=current_user.id,
+            trust_costs=can_view_costs(current_user),
+        )
     except ValueError as error:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from error
     return quote_service.detail(quote, show_costs=can_view_costs(current_user))
@@ -56,7 +61,11 @@ def update_quote(
 ):
     try:
         quote = quote_service.save_quote(
-            db, payload, user_id=current_user.id, quote=find(db, quote_id)
+            db,
+            payload,
+            user_id=current_user.id,
+            trust_costs=can_view_costs(current_user),
+            quote=find(db, quote_id),
         )
     except ValueError as error:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from error

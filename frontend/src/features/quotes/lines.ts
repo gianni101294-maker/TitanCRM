@@ -60,7 +60,11 @@ export const lineFromProduct = (product: Product, price: number): Line => ({
   unit_price: String(price),
 });
 
-export const lineFromOrder = (order: OrderLine, price: number): Line => ({
+export const lineFromOrder = (
+  order: OrderLine,
+  price: number,
+  cost: number | null,
+): Line => ({
   ...emptyLine(),
   product_id: order.product_id,
   sku: order.sku,
@@ -68,6 +72,7 @@ export const lineFromOrder = (order: OrderLine, price: number): Line => ({
   unit: order.unit,
   quantity: String(Number(order.quantity)),
   unit_price: String(price),
+  unit_cost: cost === null ? null : String(cost),
 });
 
 export const lineTotal = (line: Line) =>

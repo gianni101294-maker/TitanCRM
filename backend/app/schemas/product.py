@@ -114,6 +114,8 @@ class OrderLine(BaseModel):
     unit: str
     quantity: Decimal
     unit_price: Decimal
+    unit_cost: Decimal | None
+    cost_currency: Currency | None
     currency: Currency
     price_source: Literal["excel", "catalog", "none"]
 

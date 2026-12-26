@@ -62,7 +62,7 @@ const FIELDS: Record<"catalog" | "order", ImportField[]> = {
     "description",
     "currency",
   ],
-  order: ["sku", "client_code", "name", "quantity", "unit", "price", "currency"],
+  order: ["sku", "client_code", "name", "quantity", "unit", "cost", "price", "currency"],
 };
 
 function columnName(index: number) {
@@ -106,7 +106,10 @@ export function ExcelImportDialog(props: ExcelImportDialogProps) {
   const [error, setError] = useState("");
 
   const sheet = sheets[sheetIndex] as SheetPreview | undefined;
-  const canContinue = mapping.name !== undefined || mapping.sku !== undefined;
+  const needsMarkup = mapping.cost !== undefined && mapping.price === undefined;
+  const canContinue =
+    (mapping.name !== undefined || mapping.sku !== undefined) &&
+    (!needsMarkup || (markup !== "" && Number(markup) >= 0));
 
   function selectSheet(list: SheetPreview[], index: number) {
     setSheetIndex(index);
@@ -154,7 +157,7 @@ export function ExcelImportDialog(props: ExcelImportDialogProps) {
       mapping,
       currency,
       brand: brand.trim() || null,
-      markup_percent: markup || null,
+      markup_percent: needsMarkup ? markup : null,
       dry_run: !trial,
     };
     void run(async () => {
@@ -185,7 +188,7 @@ export function ExcelImportDialog(props: ExcelImportDialogProps) {
         <Typography color="text.secondary" sx={{ mb: 2 }}>
           {mode === "catalog"
             ? "Los códigos que ya existen se actualizan y los nuevos se agregan. Las celdas vacías no borran nada."
-            : "Cada material se busca en el catálogo por su código. Si el Excel no trae precio, se usa el del catálogo."}
+            : "Cada material se busca en el catálogo por su código. Si el Excel no trae costo ni precio, se usa el precio del catálogo."}
         </Typography>
 
         <Button component="label" variant={file ? "outlined" : "contained"} startIcon={<UploadFile />} disabled={isBusy}>
@@ -261,14 +264,15 @@ export function ExcelImportDialog(props: ExcelImportDialogProps) {
                   onChange={(event) => change(() => setBrand(event.target.value))}
                 />
               )}
-              {mode === "catalog" && mapping.cost !== undefined && mapping.price === undefined && (
+              {needsMarkup && (
                 <TextField
                   size="small"
                   type="number"
+                  required
                   label="Recargo sobre el costo (%)"
                   value={markup}
                   onChange={(event) => change(() => setMarkup(event.target.value))}
-                  helperText="Calcula el precio de venta"
+                  helperText="Escribe 0 para vender al costo. El IGV se suma en la cotización."
                   slotProps={{ htmlInput: { min: 0, max: 1000, step: "any" } }}
                 />
               )}
