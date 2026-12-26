@@ -11,6 +11,8 @@ export interface Line {
   quantity: string;
   unit_price: string;
   unit_cost: string | null;
+  /** Calculado por el servidor al guardar. */
+  below_minimum: boolean;
 }
 
 let nextKey = 0;
@@ -49,6 +51,7 @@ export const emptyLine = (): Line => ({
   quantity: "1",
   unit_price: "",
   unit_cost: null,
+  below_minimum: false,
 });
 
 export const lineFromProduct = (product: Product, price: number): Line => ({

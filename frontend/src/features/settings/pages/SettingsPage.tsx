@@ -109,6 +109,11 @@ export function SettingsPage() {
               {field("exchange_rate", "Tipo de cambio (soles por dólar)", number(0.0001, 1000, "any"))}
               {field("tax_percent", "IGV (%)", { required: true, ...number(0, 100, "any") })}
               {field("validity_days", "Validez (días)", { required: true, ...number(1, 365, "1") })}
+              {field("min_markup_percent", "Recargo mínimo para vendedores (%)", {
+                required: true,
+                ...number(0, 1000, "any"),
+                helperText: "Sobre el costo. Con 0 no pueden vender por debajo del costo.",
+              })}
               {field("terms", "Condiciones habituales", {
                 multiline: true,
                 minRows: 4,

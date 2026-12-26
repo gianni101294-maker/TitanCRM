@@ -42,6 +42,7 @@ def get_company_settings(db: Session) -> CompanySettings:
         currency="PEN",
         tax_percent=Decimal(18),
         validity_days=15,
+        min_markup_percent=Decimal(0),
     )
 
 
@@ -83,7 +84,7 @@ def summarize(quote: Quote) -> dict[str, Any]:
     }
 
 
-def detail(quote: Quote, *, show_costs: bool) -> dict[str, Any]:
+def detail(db: Session, quote: Quote, *, show_costs: bool) -> dict[str, Any]:
     data = summarize(quote)
     data |= {
         "contact_name": quote.customer.contact_name,
@@ -100,6 +101,7 @@ def detail(quote: Quote, *, show_costs: bool) -> dict[str, Any]:
         else None
         for i in quote.items
     ]
+    below = items_below_minimum(quote, get_company_settings(db))
     data["items"] = [
         {
             "id": item.id,
@@ -110,6 +112,7 @@ def detail(quote: Quote, *, show_costs: bool) -> dict[str, Any]:
             "quantity": item.quantity,
             "unit_price": item.unit_price,
             "line_total": money(item.quantity * item.unit_price),
+            "below_minimum": item.id in below,
             "unit_cost": cost if show_costs else None,
         }
         for item, cost in zip(quote.items, costs, strict=True)
@@ -126,6 +129,30 @@ def detail(quote: Quote, *, show_costs: bool) -> dict[str, Any]:
             data["margin"] = net - cost
             data["margin_percent"] = money((net - cost) / net * 100) if net else None
     return data
+
+
+def items_below_minimum(quote: Quote, settings: CompanySettings) -> set[int]:
+    """Partidas cuyo precio, ya con descuento, no cubre el costo más el recargo mínimo.
+
+    El vendedor puede editar el tipo de cambio, así que se usa el que dé el costo más
+    alto entre el suyo y el de la empresa. Sin costo registrado no hay con qué comparar.
+    """
+    below = set()
+    for item in quote.items:
+        if item.unit_cost is None or item.unit_price == 0:
+            continue
+        source = item.cost_currency or quote.currency
+        costs = [
+            convert(item.unit_cost, source, quote.currency, rate)
+            for rate in (quote.exchange_rate, settings.exchange_rate)
+        ]
+        cost = max((c for c in costs if c is not None), default=None)
+        if cost is None:
+            continue
+        price = item.unit_price * (1 - quote.discount_percent / 100)
+        if price < (cost * (1 + settings.min_markup_percent / 100)).quantize(UNIT_PRICE):
+            below.add(item.id)
+    return below
 
 
 def _query():
@@ -212,12 +239,25 @@ def save_quote(
     return get_quote(db, quote.id)
 
 
-def change_status(db: Session, quote: Quote, status: str) -> Quote:
+def change_status(
+    db: Session, quote: Quote, status: str, *, can_go_below_minimum: bool
+) -> Quote:
     if status in {"sent", "accepted"}:
         if not quote.items:
             raise ValueError("Añade al menos un equipo antes de enviarla.")
         if any(item.unit_price == 0 for item in quote.items):
             raise ValueError("Hay equipos con precio cero. Revísalos antes de enviarla.")
+        # Solo al salir de borrador: lo que ya envió un supervisor quedó aprobado.
+        if quote.status == "draft" and not can_go_below_minimum:
+            below = len(items_below_minimum(quote, get_company_settings(db)))
+            if below:
+                raise ValueError(
+                    f"Hay {below} partidas por debajo del precio mínimo. "
+                    "Súbelas o pide a un supervisor que envíe la cotización."
+                    if below > 1
+                    else "Hay 1 partida por debajo del precio mínimo. "
+                    "Súbela o pide a un supervisor que envíe la cotización."
+                )
     quote.status = status
     db.commit()
     return get_quote(db, quote.id)

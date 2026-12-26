@@ -12,6 +12,8 @@ export interface CompanySettings {
   tax_percent: string;
   validity_days: number;
   terms: string | null;
+  /** Vacío si el usuario no puede ver costos. */
+  min_markup_percent: string | null;
 }
 
 export async function getCompanySettings() {

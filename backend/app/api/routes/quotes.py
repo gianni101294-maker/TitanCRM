@@ -38,7 +38,7 @@ def list_quotes(
 
 @router.get("/{quote_id}", response_model=QuoteResponse)
 def get_quote(quote_id: int, db: Db, current_user: AuthenticatedCommercialUser):
-    return quote_service.detail(find(db, quote_id), show_costs=can_view_costs(current_user))
+    return quote_service.detail(db, find(db, quote_id), show_costs=can_view_costs(current_user))
 
 
 @router.post("", response_model=QuoteResponse, status_code=status.HTTP_201_CREATED)
@@ -52,7 +52,7 @@ def create_quote(payload: QuoteSave, db: Db, current_user: AuthenticatedCommerci
         )
     except ValueError as error:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from error
-    return quote_service.detail(quote, show_costs=can_view_costs(current_user))
+    return quote_service.detail(db, quote, show_costs=can_view_costs(current_user))
 
 
 @router.put("/{quote_id}", response_model=QuoteResponse)
@@ -69,7 +69,7 @@ def update_quote(
         )
     except ValueError as error:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from error
-    return quote_service.detail(quote, show_costs=can_view_costs(current_user))
+    return quote_service.detail(db, quote, show_costs=can_view_costs(current_user))
 
 
 @router.patch("/{quote_id}/status", response_model=QuoteResponse)
@@ -77,10 +77,15 @@ def update_status(
     quote_id: int, payload: QuoteStatusUpdate, db: Db, current_user: AuthenticatedCommercialUser
 ):
     try:
-        quote = quote_service.change_status(db, find(db, quote_id), payload.status)
+        quote = quote_service.change_status(
+            db,
+            find(db, quote_id),
+            payload.status,
+            can_go_below_minimum=can_view_costs(current_user),
+        )
     except ValueError as error:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from error
-    return quote_service.detail(quote, show_costs=can_view_costs(current_user))
+    return quote_service.detail(db, quote, show_costs=can_view_costs(current_user))
 
 
 @router.delete("/{quote_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -90,7 +95,10 @@ def delete_quote(quote_id: int, db: Db, current_user: AdminUser):
 
 @settings_router.get("", response_model=CompanySettingsResponse)
 def get_company_settings(db: Db, current_user: AuthenticatedCommercialUser):
-    return quote_service.get_company_settings(db)
+    response = CompanySettingsResponse.model_validate(quote_service.get_company_settings(db))
+    if not can_view_costs(current_user):
+        response.min_markup_percent = None
+    return response
 
 
 @settings_router.put("", response_model=CompanySettingsResponse)

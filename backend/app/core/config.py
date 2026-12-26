@@ -7,6 +7,8 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
     BUSINESS_TIMEZONE: str = "America/Lima"
+    # Direcciones web desde las que se abre el CRM, separadas por comas.
+    CORS_ORIGINS: str = ""
 
     model_config = SettingsConfigDict(
         env_file=(".env", "../.env"),

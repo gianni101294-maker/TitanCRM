@@ -314,7 +314,7 @@ def test_quote_mixed_currency_needs_exchange_rate(client, login):
 
 def test_company_settings(client, login):
     admin, sales = login("admin"), login("sales")
-    before = client.get("/settings/company", headers=sales).json()
+    before = client.get("/settings/company", headers=admin).json()
     data = {**before, "company_name": "Titan SAC", "exchange_rate": "3.75"}
     assert client.put("/settings/company", headers=sales, json=data).status_code == 403
     assert client.put("/settings/company", headers=admin, json=data).status_code == 200
@@ -324,3 +324,38 @@ def test_company_settings(client, login):
 
 def test_reports_are_only_for_managers(client, login):
     assert client.get("/reports/closed-opportunities", headers=login("sales")).status_code == 403
+
+
+def test_sales_cannot_send_below_minimum(client, login):
+    admin, sales = login("admin"), login("sales")
+    settings = client.get("/settings/company", headers=admin).json()
+    strict = {**settings, "min_markup_percent": "10", "exchange_rate": "4"}
+    assert client.put("/settings/company", headers=admin, json=strict).status_code == 200
+    try:
+        assert client.get("/settings/company", headers=sales).json()["min_markup_percent"] is None
+        customer_id = new_customer(client, admin)
+        product = new_product(client, admin, currency="USD", price="30", cost="25")
+        line = {"product_id": product["id"], "name": "Visor", "quantity": "1"}
+
+        def quote(price, **changes):
+            data = quote_data(customer_id, {**line, "unit_price": price}, exchange_rate="1", **changes)
+            return client.post("/quotes", headers=sales, json=data).json()
+
+        def send(quote, headers, value="sent"):
+            url = f"/quotes/{quote['id']}/status"
+            return client.patch(url, headers=headers, json={"status": value}).status_code
+
+        # Costo US$ 25 x 4 + 10 % = 110. Bajar el tipo de cambio no evita el límite.
+        assert send(quote("110"), sales) == 200
+        assert send(quote("110", discount_percent="1"), sales) == 400
+
+        low = quote("109.99")
+        assert low["items"][0]["below_minimum"] is True
+        assert low["items"][0]["unit_cost"] is None
+        assert send(low, sales) == 400
+        assert send(low, sales, "accepted") == 400
+        # Un supervisor la aprueba al enviarla; luego el vendedor puede cerrarla.
+        assert send(low, login("supervisor")) == 200
+        assert send(low, sales, "accepted") == 200
+    finally:
+        client.put("/settings/company", headers=admin, json=settings)
