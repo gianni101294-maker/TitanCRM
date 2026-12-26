@@ -1,10 +1,9 @@
-from sqlalchemy.orm import Session
-
 from backend.app.core.security import (
     create_access_token,
     verify_password,
 )
 from backend.app.repositories.user_repository import get_user_by_email
+from sqlalchemy.orm import Session
 
 
 def authenticate_user(

@@ -8,14 +8,12 @@ from app.schemas.opportunity import (
     OpportunityCreate,
     OpportunityUpdate,
 )
-
 from app.services.automation_service import (
     execute_automation_trigger,
 )
 from app.services.opportunity_event_service import (
     create_opportunity_event,
 )
-
 
 LOSS_REASON_LABELS = {
     "price": "Precio",

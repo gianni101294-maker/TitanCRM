@@ -1,7 +1,6 @@
+from backend.app.models.user import User
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-
-from backend.app.models.user import User
 
 
 def get_user_by_email(db: Session, email: str) -> User | None:

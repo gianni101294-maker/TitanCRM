@@ -1,8 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter
-from fastapi import Depends
-from fastapi import Query
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.auth.permissions import (
@@ -15,7 +13,6 @@ from app.schemas.dashboard import (
 from app.services.dashboard_service import (
     get_dashboard,
 )
-
 
 router = APIRouter(
     prefix="/dashboard",

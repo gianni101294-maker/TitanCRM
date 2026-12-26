@@ -1,24 +1,19 @@
 from typing import Annotated
 
-from fastapi import APIRouter
-from fastapi import Depends
-from fastapi import HTTPException
-from fastapi import Response
-from fastapi import status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from app.auth.dependencies import require_roles
 from app.database.session import get_db
 from app.models.user import User
-from app.schemas.user import UserCreate
-from app.schemas.user import UserResponse
-from app.schemas.user import UserUpdate
-from app.services.user_service import create_user
-from app.services.user_service import delete_user
-from app.services.user_service import get_user_by_id
-from app.services.user_service import get_users
-from app.services.user_service import update_user
-
+from app.schemas.user import UserCreate, UserResponse, UserUpdate
+from app.services.user_service import (
+    create_user,
+    delete_user,
+    get_user_by_id,
+    get_users,
+    update_user,
+)
 
 AdminUser = Annotated[
     User,

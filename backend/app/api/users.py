@@ -1,11 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
-
 from backend.app.auth.dependencies import get_current_user, require_admin
 from backend.app.database.database import get_db
 from backend.app.models.user import User
 from backend.app.schemas.user import UserCreate, UserResponse
 from backend.app.services.user_service import list_users, register_user
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
 
 router = APIRouter(
     prefix="/users",

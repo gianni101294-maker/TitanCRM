@@ -16,3 +16,6 @@ __pycache__/
 
 # Archivos de logs
 *.log
+
+# Cobertura de pruebas
+.coverage

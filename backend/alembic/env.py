@@ -1,20 +1,14 @@
 from logging.config import fileConfig
 
-from alembic import context
-from sqlalchemy import engine_from_config
-from sqlalchemy import pool
+from sqlalchemy import engine_from_config, pool
 
+import app.models  # noqa: F401
+from alembic import context
 from app.core.config import settings
-from app.database.session import Base
 
 # Importamos los modelos para registrarlos
 # dentro de Base.metadata.
 from app.database.base import Base
-from app.models.user import User  # noqa: F401
-from app.models.customer import Customer  # noqa: F401
-from app.models.opportunity import Opportunity  # noqa: F401
-from app.models.activity import Activity  # noqa: F401
-
 
 config = context.config
 

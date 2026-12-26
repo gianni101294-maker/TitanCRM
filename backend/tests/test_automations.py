@@ -22,7 +22,6 @@ from app.services.opportunity_service import (
     edit_opportunity,
 )
 
-
 client = TestClient(app)
 
 

@@ -2,25 +2,23 @@ from fastapi import FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 import app.models
-
+from app.api.routes.activities import router as activities_router
 from app.api.routes.auth import router as auth_router
 from app.api.routes.automations import router as automations_router
 from app.api.routes.customers import router as customers_router
-from app.api.routes.users import router as users_router
+from app.api.routes.dashboard import (
+    router as dashboard_router,
+)
 from app.api.routes.opportunities import (
     router as opportunities_router,
 )
-from app.api.routes.activities import router as activities_router
 from app.api.routes.pipeline import (
     router as pipeline_router,
-)
-from app.api.routes.dashboard import (
-    router as dashboard_router,
 )
 from app.api.routes.reports import (
     router as reports_router,
 )
-
+from app.api.routes.users import router as users_router
 
 app = FastAPI(
     title="TitanCRM API",

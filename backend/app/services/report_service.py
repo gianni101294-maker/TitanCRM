@@ -1,13 +1,11 @@
 from datetime import datetime, timedelta
 
 from sqlalchemy import select
-
-from app.core.timezone import business_now
 from sqlalchemy.orm import Session
 
+from app.core.timezone import business_now
 from app.models.opportunity import Opportunity
 from app.models.opportunity_event import OpportunityEvent
-
 
 MONTH_LABELS = [
     "Ene",

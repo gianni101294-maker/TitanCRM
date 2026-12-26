@@ -1,8 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter
-from fastapi import Depends
-from fastapi import Query
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.auth.permissions import AdminOrSupervisorUser
@@ -18,7 +16,6 @@ from app.services.report_service import (
     get_monthly_sales,
     get_period_comparison,
 )
-
 
 router = APIRouter(
     prefix="/reports",

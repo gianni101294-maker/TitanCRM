@@ -63,7 +63,7 @@ Instala las dependencias:
 pip install -r backend/requirements.txt
 ```
 
-Configura las variables de entorno en un archivo `.env`.
+Copia `.env.example` como `.env` y completa los valores.
 
 Ejecuta las migraciones:
 
@@ -74,7 +74,15 @@ alembic upgrade head
 Inicia la aplicación:
 
 ```bash
-uvicorn backend.app.main:app --reload
+cd backend
+uvicorn app.main:app --reload
+```
+
+Crea el primer administrador (con `ADMIN_EMAIL` y `ADMIN_PASSWORD` en el entorno):
+
+```bash
+cd backend
+python -m app.scripts.create_admin
 ```
 
 # 🏗 Arquitectura

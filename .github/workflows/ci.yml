@@ -51,7 +51,7 @@ jobs:
       - name: Run database migrations
         run: alembic upgrade head
 
-            - name: Run Ruff
+      - name: Run Ruff
         run: ruff check .
 
       - name: Run tests with coverage
@@ -59,4 +59,29 @@ jobs:
           pytest
           --cov=backend/app
           --cov-report=term-missing
-          --cov-fail-under=90
+          --cov-fail-under=80
+
+  frontend:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build

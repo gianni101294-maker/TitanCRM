@@ -1,24 +1,17 @@
 from typing import Annotated
 
-from fastapi import APIRouter
-from fastapi import Depends
-from fastapi import HTTPException
-from fastapi import Response
-from fastapi import status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
-from app.auth.permissions import AdminUser
-from app.auth.permissions import AuthenticatedCommercialUser
+from app.auth.permissions import AdminUser, AuthenticatedCommercialUser
 from app.database.session import get_db
-from app.schemas.opportunity_event import OpportunityEventResponse
-
 from app.schemas.opportunity import (
     OpportunityCreate,
     OpportunityResponse,
     OpportunityUpdate,
 )
+from app.schemas.opportunity_event import OpportunityEventResponse
 from app.services.opportunity_event_service import get_opportunity_events
-
 from app.services.opportunity_service import (
     edit_opportunity,
     get_opportunity,
@@ -27,7 +20,6 @@ from app.services.opportunity_service import (
     register_opportunity,
     remove_opportunity,
 )
-
 
 router = APIRouter(
     prefix="/opportunities",

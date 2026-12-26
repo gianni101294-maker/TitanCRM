@@ -1,14 +1,13 @@
 from datetime import datetime
-
-from app.core.timezone import (
-    business_now,
-    to_business_timezone,
-)
 from decimal import Decimal
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.timezone import (
+    business_now,
+    to_business_timezone,
+)
 from app.models.activity import Activity
 from app.models.customer import Customer
 from app.models.opportunity import Opportunity
@@ -16,7 +15,6 @@ from app.services.report_service import (
     get_latest_closing_events,
     get_period_date_ranges,
 )
-
 
 PIPELINE_STAGES = (
     "prospect",

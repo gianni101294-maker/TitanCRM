@@ -2,8 +2,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.customer import Customer
-from app.schemas.customer import CustomerCreate
-from app.schemas.customer import CustomerUpdate
+from app.schemas.customer import CustomerCreate, CustomerUpdate
 
 
 def normalize_email(email: str) -> str:

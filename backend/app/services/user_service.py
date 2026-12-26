@@ -3,8 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
 from app.models.user import User
-from app.schemas.user import UserCreate
-from app.schemas.user import UserUpdate
+from app.schemas.user import UserCreate, UserUpdate
 
 
 def normalize_email(email: str) -> str:

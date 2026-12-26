@@ -1,24 +1,18 @@
 from typing import Annotated
 
-from fastapi import APIRouter
-from fastapi import Depends
-from fastapi import HTTPException
-from fastapi import Response
-from fastapi import status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
-from app.auth.permissions import AdminUser
-from app.auth.permissions import AuthenticatedCommercialUser
+from app.auth.permissions import AdminUser, AuthenticatedCommercialUser
 from app.database.session import get_db
-from app.schemas.customer import CustomerCreate
-from app.schemas.customer import CustomerResponse
-from app.schemas.customer import CustomerUpdate
-from app.services.customer_service import create_customer
-from app.services.customer_service import delete_customer
-from app.services.customer_service import get_customer_by_id
-from app.services.customer_service import get_customers
-from app.services.customer_service import update_customer
-
+from app.schemas.customer import CustomerCreate, CustomerResponse, CustomerUpdate
+from app.services.customer_service import (
+    create_customer,
+    delete_customer,
+    get_customer_by_id,
+    get_customers,
+    update_customer,
+)
 
 router = APIRouter(
     prefix="/customers",

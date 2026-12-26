@@ -1,6 +1,5 @@
-from pydantic import BaseModel
-
 from backend.app.schemas.opportunity import OpportunityResponse
+from pydantic import BaseModel
 
 
 class PipelineResponse(BaseModel):

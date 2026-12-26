@@ -1,6 +1,3 @@
-from fastapi import APIRouter, Depends, HTTPException, Response, status
-from sqlalchemy.orm import Session
-
 from backend.app.auth.dependencies import get_current_user
 from backend.app.database.database import get_db
 from backend.app.models.user import User
@@ -17,6 +14,8 @@ from backend.app.services.opportunity_service import (
     register_opportunity,
     remove_opportunity,
 )
+from fastapi import APIRouter, Depends, HTTPException, Response, status
+from sqlalchemy.orm import Session
 
 router = APIRouter(
     prefix="/opportunities",

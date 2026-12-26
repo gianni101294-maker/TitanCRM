@@ -1,8 +1,7 @@
-from sqlalchemy import select
-from sqlalchemy.orm import Session
-
 from backend.app.models.customer import Customer
 from backend.app.schemas.customer import CustomerCreate, CustomerUpdate
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 
 def get_customer_by_email(

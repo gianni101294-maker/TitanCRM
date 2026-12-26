@@ -1,13 +1,10 @@
-from datetime import datetime
-from datetime import timedelta
-from datetime import timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from jose import JWTError, jwt
 from pwdlib import PasswordHash
 
 from app.core.config import settings
-
 
 password_hash = PasswordHash.recommended()
 
@@ -34,7 +31,7 @@ def create_access_token(
     extra_claims: dict[str, Any] | None = None,
 ) -> str:
     now = datetime.now(
-        timezone.utc,
+        UTC,
     )
 
     expires_at = (

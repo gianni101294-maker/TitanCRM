@@ -12,7 +12,6 @@ from app.schemas.automation import (
     AutomationRuleUpdate,
 )
 
-
 # =========================================================
 # CRUD DE REGLAS DE AUTOMATIZACIÓN
 # =========================================================

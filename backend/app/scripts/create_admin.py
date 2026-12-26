@@ -1,21 +1,34 @@
+import os
+
+from dotenv import find_dotenv, load_dotenv
 from sqlalchemy import select
 
 from app.core.security import hash_password
 from app.database.session import SessionLocal
 from app.models.user import User
 
-
-ADMIN_EMAIL = "admin@titancrm.com"
-ADMIN_PASSWORD = "TitanCRM123"
+MIN_PASSWORD_LENGTH = 12
 
 
 def create_admin() -> None:
+    """Crea el primer administrador con ADMIN_EMAIL y ADMIN_PASSWORD del entorno."""
+    load_dotenv(find_dotenv(usecwd=True))
+
+    admin_email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
+    admin_password = os.environ.get("ADMIN_PASSWORD", "")
+
+    if not admin_email or len(admin_password) < MIN_PASSWORD_LENGTH:
+        raise SystemExit(
+            "Define ADMIN_EMAIL y ADMIN_PASSWORD "
+            f"(mínimo {MIN_PASSWORD_LENGTH} caracteres) antes de ejecutar este script."
+        )
+
     db = SessionLocal()
 
     try:
         existing_admin = db.scalar(
             select(User).where(
-                User.email == ADMIN_EMAIL,
+                User.email == admin_email,
             ),
         )
 
@@ -28,9 +41,9 @@ def create_admin() -> None:
 
         admin = User(
             full_name="Administrador TitanCRM",
-            email=ADMIN_EMAIL,
+            email=admin_email,
             hashed_password=hash_password(
-                ADMIN_PASSWORD,
+                admin_password,
             ),
             role="admin",
             is_active=True,

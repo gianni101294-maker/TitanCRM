@@ -10,7 +10,6 @@ from app.schemas.activity import (
     ActivityCreate,
     ActivityUpdate,
 )
-
 from app.services.opportunity_event_service import create_opportunity_event
 
 
