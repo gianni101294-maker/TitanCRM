@@ -257,13 +257,17 @@ function QuoteEditor({ quoteId }: { quoteId: number | null }) {
   }
 
   function insertOrder(order: OrderLine[], orderRate: number, ignoreCurrency = false) {
+    const toQuoteCurrency = (amount: number, currency: Currency) =>
+      ignoreCurrency ? amount : convertPrice(amount, currency, header.currency, orderRate);
+
     addLines(
       order.map((line) =>
         lineFromOrder(
           line,
-          ignoreCurrency
-            ? Number(line.unit_price)
-            : (convertPrice(Number(line.unit_price), line.currency, header.currency, orderRate) ?? 0),
+          toQuoteCurrency(Number(line.unit_price), line.currency) ?? 0,
+          line.unit_cost === null || line.cost_currency === null
+            ? null
+            : toQuoteCurrency(Number(line.unit_cost), line.cost_currency),
         ),
       ),
     );
@@ -333,6 +337,7 @@ function QuoteEditor({ quoteId }: { quoteId: number | null }) {
           unit: line.unit.trim() || "und",
           quantity: String(round(Number(line.quantity))),
           unit_price: String(round(Number(line.unit_price), 4)),
+          unit_cost: line.id === null ? line.unit_cost : null,
         })),
       },
       quote?.id,

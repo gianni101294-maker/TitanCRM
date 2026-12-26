@@ -158,7 +158,7 @@ def _next_number(db: Session) -> str:
 
 
 def save_quote(
-    db: Session, payload: QuoteSave, *, user_id: int, quote: Quote | None = None
+    db: Session, payload: QuoteSave, *, user_id: int, trust_costs: bool, quote: Quote | None = None
 ) -> Quote:
     if quote and quote.status != "draft":
         raise ValueError("Solo se puede editar en borrador. Devuélvela a borrador primero.")
@@ -187,6 +187,11 @@ def save_quote(
                 item.cost_currency = product.currency
                 if product.currency != payload.currency and not payload.exchange_rate:
                     raise ValueError("Indica el tipo de cambio: hay equipos en otra moneda.")
+            # El costo del pedido es más reciente que el del catálogo, pero un vendedor
+            # no puede reemplazar el costo registrado.
+            if line.unit_cost is not None and (trust_costs or item.unit_cost is None):
+                item.unit_cost = line.unit_cost
+                item.cost_currency = payload.currency
         item.position = position
         item.sku = line.sku or None
         item.name = line.name

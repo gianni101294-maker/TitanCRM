@@ -90,6 +90,8 @@ export interface OrderLine {
   unit: string;
   quantity: string;
   unit_price: string;
+  unit_cost: string | null;
+  cost_currency: Currency | null;
   currency: Currency;
   price_source: "excel" | "catalog" | "none";
 }

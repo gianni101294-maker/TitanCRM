@@ -20,6 +20,8 @@ class QuoteItemSave(BaseModel):
     unit: text(20, 1) = "und"
     quantity: Annotated[Decimal, Field(gt=0, max_digits=12, decimal_places=2)]
     unit_price: Money
+    # Costo leído del Excel, en la moneda de la cotización. Solo para partidas nuevas.
+    unit_cost: Money | None = None
 
 
 class QuoteSave(BaseModel):

@@ -131,8 +131,8 @@ def test_import_price_list_and_update_prices(client, login):
         ["PROPIO", "453", "MA003", "TUERCA", "consultar"],
     ]
     content = excel(*rows, formats={"E2": SOLES})
-    options = auto_options(client, headers, content)
-    assert options["mapping"] == {"category": 0, "client_code": 1, "sku": 2, "name": 3, "price": 4}
+    options = auto_options(client, headers, content, markup_percent=0)
+    assert options["mapping"] == {"category": 0, "client_code": 1, "sku": 2, "name": 3, "cost": 4}
 
     trial = upload(client, headers, "/products/import", content, {**options, "dry_run": True}).json()
     assert (trial["created"], trial["skipped"]) == (2, 2)
@@ -176,7 +176,7 @@ def test_read_order_with_sections_codes_and_currencies(client, login):
         [3, "ZZ0000003 CASCO", "un", 4, None, 0],
         formats={"E5": DOLLARS},
     )
-    options = auto_options(client, sales, content, currency="PEN")
+    options = auto_options(client, sales, content, currency="PEN", markup_percent=20)
     assert options["header_row"] == 2
     lines = upload(client, sales, "/products/order-lines", content, options).json()["lines"]
 
@@ -188,6 +188,34 @@ def test_read_order_with_sections_codes_and_currencies(client, login):
     assert lines[0]["product_id"] == known["id"]
     assert lines[0]["name"] == "CUERDA 5/8"
     assert Decimal(lines[0]["quantity"]) == 60
+    # El costo de 50 con 20 % de recargo se vende a 60; el IGV va aparte.
+    assert Decimal(lines[1]["unit_cost"]) == 50
+    assert Decimal(lines[1]["unit_price"]) == 60
+    assert lines[1]["cost_currency"] == "USD"
+
+
+def test_order_cost_in_quote(client, login):
+    admin, sales = login("admin"), login("sales")
+    customer_id = new_customer(client, admin)
+    product = new_product(client, admin, price="100", cost="60")
+    line = {
+        "product_id": product["id"],
+        "name": "Cable",
+        "quantity": "1",
+        "unit_price": "100",
+        "unit_cost": "80",
+    }
+    free = {"name": "Otro", "quantity": "1", "unit_price": "10", "unit_cost": "8"}
+
+    def costs(headers):
+        data = quote_data(customer_id, line, free)
+        quote_id = client.post("/quotes", headers=headers, json=data).json()["id"]
+        quote = client.get(f"/quotes/{quote_id}", headers=admin).json()
+        assert Decimal(quote["total"]) == Decimal("129.80")
+        return [Decimal(item["unit_cost"]) for item in quote["items"]]
+
+    assert costs(admin) == [80, 8]
+    assert costs(sales) == [60, 8]
 
 
 def test_import_permissions_and_invalid_file(client, login):
