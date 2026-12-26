@@ -15,6 +15,9 @@ from app.api.routes.opportunities import (
 from app.api.routes.pipeline import (
     router as pipeline_router,
 )
+from app.api.routes.products import router as products_router
+from app.api.routes.quotes import router as quotes_router
+from app.api.routes.quotes import settings_router
 from app.api.routes.reports import (
     router as reports_router,
 )
@@ -48,6 +51,9 @@ app.include_router(activities_router)
 app.include_router(pipeline_router)
 app.include_router(dashboard_router)
 app.include_router(reports_router)
+app.include_router(products_router)
+app.include_router(quotes_router)
+app.include_router(settings_router)
 
 
 @app.get("/")

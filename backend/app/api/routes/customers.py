@@ -119,10 +119,16 @@ def remove_customer(
             detail="Cliente no encontrado.",
         )
 
-    delete_customer(
-        db,
-        customer,
-    )
+    try:
+        delete_customer(
+            db,
+            customer,
+        )
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(error),
+        ) from error
 
     return Response(
         status_code=status.HTTP_204_NO_CONTENT,

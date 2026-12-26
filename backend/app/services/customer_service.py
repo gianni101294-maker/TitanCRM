@@ -2,6 +2,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.customer import Customer
+from app.models.quote import Quote
 from app.schemas.customer import CustomerCreate, CustomerUpdate
 
 
@@ -136,5 +137,14 @@ def delete_customer(
     db: Session,
     customer: Customer,
 ) -> None:
+    has_quotes = db.scalar(
+        select(Quote.id).where(Quote.customer_id == customer.id).limit(1),
+    )
+
+    if has_quotes:
+        raise ValueError(
+            "No se puede eliminar: el cliente tiene cotizaciones.",
+        )
+
     db.delete(customer)
     db.commit()

@@ -36,3 +36,7 @@ AuthenticatedCommercialUser = Annotated[
         ),
     ),
 ]
+
+def can_view_costs(user: User) -> bool:
+    """Los vendedores nunca reciben costos ni márgenes del servidor."""
+    return user.role in {"admin", "supervisor"}
