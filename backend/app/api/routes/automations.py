@@ -22,7 +22,6 @@ from app.services.automation_service import (
     update_automation_rule,
 )
 
-
 router = APIRouter(
     prefix="/automations",
     tags=["Automations"],

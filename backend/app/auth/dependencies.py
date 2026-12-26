@@ -1,9 +1,7 @@
 from collections.abc import Callable
 from typing import Annotated
 
-from fastapi import Depends
-from fastapi import HTTPException
-from fastapi import status
+from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
@@ -11,7 +9,6 @@ from app.core.security import decode_access_token
 from app.database.session import get_db
 from app.models.user import User
 from app.services.user_service import get_user_by_id
-
 
 oauth2_scheme = OAuth2PasswordBearer(
     tokenUrl="/auth/login",

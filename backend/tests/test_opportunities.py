@@ -1,46 +1,7 @@
 from uuid import uuid4
 
-from fastapi.testclient import TestClient
 
-from backend.app.main import app
-
-client = TestClient(app)
-
-
-def create_authenticated_user():
-    unique_email = f"opportunity_user_{uuid4().hex}@example.com"
-    password = "Password123"
-
-    register_response = client.post(
-        "/users",
-        json={
-            "full_name": "Usuario Oportunidades",
-            "email": unique_email,
-            "password": password,
-            "role": "user",
-        },
-    )
-
-    assert register_response.status_code == 201
-
-    login_response = client.post(
-        "/auth/login",
-        data={
-            "username": unique_email,
-            "password": password,
-        },
-    )
-
-    assert login_response.status_code == 200
-
-    token = login_response.json()["access_token"]
-
-    return {
-        "Authorization": f"Bearer {token}",
-    }
-
-
-def create_test_customer(headers: dict[str, str]) -> int:
+def create_test_customer(client, headers: dict[str, str]) -> int:
     unique_email = f"opportunity_customer_{uuid4().hex}@example.com"
 
     response = client.post(
@@ -60,9 +21,9 @@ def create_test_customer(headers: dict[str, str]) -> int:
     return response.json()["id"]
 
 
-def test_opportunity_crud():
-    headers = create_authenticated_user()
-    customer_id = create_test_customer(headers)
+def test_opportunity_crud(client, login):
+    headers = login("admin")
+    customer_id = create_test_customer(client, headers)
 
     create_response = client.post(
         "/opportunities",
@@ -115,7 +76,7 @@ def test_opportunity_crud():
     assert get_response.status_code == 200
     assert get_response.json()["id"] == opportunity_id
 
-    update_response = client.patch(
+    update_response = client.put(
         f"/opportunities/{opportunity_id}",
         headers=headers,
         json={

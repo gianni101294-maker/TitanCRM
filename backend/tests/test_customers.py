@@ -1,47 +1,8 @@
 from uuid import uuid4
 
-from fastapi.testclient import TestClient
 
-from backend.app.main import app
-
-client = TestClient(app)
-
-
-def create_authenticated_user():
-    unique_email = f"customer_user_{uuid4().hex}@example.com"
-    password = "Password123"
-
-    register_response = client.post(
-        "/users",
-        json={
-            "full_name": "Usuario Clientes",
-            "email": unique_email,
-            "password": password,
-            "role": "user",
-        },
-    )
-
-    assert register_response.status_code == 201
-
-    login_response = client.post(
-        "/auth/login",
-        data={
-            "username": unique_email,
-            "password": password,
-        },
-    )
-
-    assert login_response.status_code == 200
-
-    token = login_response.json()["access_token"]
-
-    return {
-        "Authorization": f"Bearer {token}",
-    }
-
-
-def test_customer_crud():
-    headers = create_authenticated_user()
+def test_customer_crud(client, login):
+    headers = login("admin")
     unique_email = f"customer_{uuid4().hex}@example.com"
 
     create_response = client.post(
@@ -77,15 +38,7 @@ def test_customer_crud():
         for customer in list_response.json()
     )
 
-    get_response = client.get(
-        f"/customers/{customer_id}",
-        headers=headers,
-    )
-
-    assert get_response.status_code == 200
-    assert get_response.json()["id"] == customer_id
-
-    update_response = client.patch(
+    update_response = client.put(
         f"/customers/{customer_id}",
         headers=headers,
         json={
@@ -110,7 +63,7 @@ def test_customer_crud():
 
     assert delete_response.status_code == 204
 
-    missing_response = client.get(
+    missing_response = client.delete(
         f"/customers/{customer_id}",
         headers=headers,
     )

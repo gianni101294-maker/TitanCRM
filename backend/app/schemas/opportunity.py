@@ -8,7 +8,6 @@ from pydantic import (
     Field,
 )
 
-
 OpportunityStage = Literal[
     "prospect",
     "contacted",

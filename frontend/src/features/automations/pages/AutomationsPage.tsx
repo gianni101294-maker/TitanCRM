@@ -313,8 +313,31 @@ export function AutomationsPage() {
 
 
   useEffect(() => {
-    void loadAutomations();
-  }, [loadAutomations]);
+    let isMounted = true;
+
+    getAutomations()
+      .then((data) => {
+        if (isMounted) {
+          setAutomations(data);
+        }
+      })
+      .catch((error: unknown) => {
+        if (isMounted) {
+          setErrorMessage(
+            getErrorMessage(error),
+          );
+        }
+      })
+      .finally(() => {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
 
   function openCreateDialog() {

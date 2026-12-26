@@ -6,8 +6,11 @@ import {
   CalendarMonth,
   Dashboard,
   Groups,
+  Inventory2,
   Logout,
   ManageAccounts,
+  RequestQuote,
+  Settings,
   TrendingUp,
   Work,
 } from "@mui/icons-material";
@@ -79,6 +82,18 @@ const menuItems: MenuItem[] = [
       PERMISSIONS.PIPELINE_VIEW,
   },
   {
+    label: "Cotizaciones",
+    path: "/quotes",
+    icon: <RequestQuote />,
+    permission: PERMISSIONS.QUOTES_VIEW,
+  },
+  {
+    label: "Catálogo",
+    path: "/products",
+    icon: <Inventory2 />,
+    permission: PERMISSIONS.PRODUCTS_VIEW,
+  },
+  {
     label: "Actividades",
     path: "/activities",
     icon: <CalendarMonth />,
@@ -105,6 +120,12 @@ const menuItems: MenuItem[] = [
     icon: <ManageAccounts />,
     permission:
       PERMISSIONS.USERS_VIEW,
+  },
+  {
+    label: "Configuración",
+    path: "/settings",
+    icon: <Settings />,
+    permission: PERMISSIONS.SETTINGS_VIEW,
   },
 ];
 
@@ -267,7 +288,10 @@ export function Sidebar({
           (item) => {
             const isSelected =
               location.pathname ===
-              item.path;
+                item.path ||
+              location.pathname.startsWith(
+                `${item.path}/`,
+              );
 
             return (
               <ListItemButton

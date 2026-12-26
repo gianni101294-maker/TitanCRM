@@ -3,7 +3,6 @@ from zoneinfo import ZoneInfo
 
 from app.core.config import settings
 
-
 BUSINESS_TIMEZONE = ZoneInfo(
     settings.BUSINESS_TIMEZONE
 )

@@ -1,15 +1,9 @@
 from typing import Annotated
 
-from fastapi import APIRouter
-from fastapi import Depends
-from fastapi import HTTPException
-from fastapi import Query
-from fastapi import Response
-from fastapi import status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
-from app.auth.permissions import AdminUser
-from app.auth.permissions import AuthenticatedCommercialUser
+from app.auth.permissions import AdminUser, AuthenticatedCommercialUser
 from app.database.session import get_db
 from app.schemas.activity import (
     ActivityCreate,
@@ -29,7 +23,6 @@ from app.services.activity_service import (
     get_upcoming_activities,
     update_activity,
 )
-
 
 router = APIRouter(
     prefix="/activities",

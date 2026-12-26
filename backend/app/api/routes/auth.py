@@ -1,20 +1,14 @@
 from typing import Annotated
 
-from fastapi import APIRouter
-from fastapi import Depends
-from fastapi import HTTPException
-from fastapi import status
+from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from app.auth.dependencies import CurrentUser
-from app.core.security import create_access_token
-from app.core.security import verify_password
+from app.core.security import create_access_token, verify_password
 from app.database.session import get_db
-from app.schemas.user import LoginResponse
-from app.schemas.user import UserResponse
+from app.schemas.user import LoginResponse, UserResponse
 from app.services.user_service import get_user_by_email
-
 
 router = APIRouter(
     prefix="/auth",

@@ -3,7 +3,6 @@ from sqlalchemy.orm import Session
 
 from app.models.opportunity import Opportunity
 
-
 PIPELINE_STAGES = (
     "prospect",
     "contacted",

@@ -1,10 +1,9 @@
 from decimal import Decimal
 
-from sqlalchemy.orm import Session
-
 from backend.app.repositories.customer_repository import get_all_customers
 from backend.app.repositories.opportunity_repository import get_all_opportunities
 from backend.app.services.activity_service import get_activity_summary
+from sqlalchemy.orm import Session
 
 
 def get_dashboard(db: Session) -> dict:

@@ -3,8 +3,8 @@
 ![Python](https://img.shields.io/badge/Python-3.13-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.139-green)
 ![Docker](https://img.shields.io/badge/Docker-Ready-blue)
-![Coverage](https://img.shields.io/badge/Coverage-91%25-brightgreen)
-![Tests](https://img.shields.io/badge/Tests-12-success)
+![Coverage](https://img.shields.io/badge/Coverage-85%25-brightgreen)
+![Tests](https://img.shields.io/badge/Tests-45-success)
 
 Un CRM (Customer Relationship Management) desarrollado con **FastAPI**, **PostgreSQL** y **Docker**, diseñado para gestionar clientes, oportunidades comerciales y actividades, siguiendo una arquitectura limpia y buenas prácticas de desarrollo.
 
@@ -19,8 +19,10 @@ Un CRM (Customer Relationship Management) desarrollado con **FastAPI**, **Postgr
 - 📅 Gestión de actividades.
 - 📊 Dashboard con métricas del negocio.
 - 📈 Pipeline comercial.
+- 📦 Catálogo de materiales con costos, precios e importación desde Excel.
+- 🧾 Cotizaciones con precios editables, carga de pedidos en Excel y descarga en PDF.
 - 🧪 Pruebas automatizadas con Pytest.
-- 📊 Cobertura de pruebas superior al 90%.
+- 📊 Cobertura de pruebas superior al 80%.
 - 🐳 Docker y Docker Compose.
 - ⚙️ Integración continua con GitHub Actions.
 
@@ -63,7 +65,7 @@ Instala las dependencias:
 pip install -r backend/requirements.txt
 ```
 
-Configura las variables de entorno en un archivo `.env`.
+Copia `.env.example` como `.env` y completa los valores.
 
 Ejecuta las migraciones:
 
@@ -74,7 +76,15 @@ alembic upgrade head
 Inicia la aplicación:
 
 ```bash
-uvicorn backend.app.main:app --reload
+cd backend
+uvicorn app.main:app --reload
+```
+
+Crea el primer administrador (con `ADMIN_EMAIL` y `ADMIN_PASSWORD` en el entorno):
+
+```bash
+cd backend
+python -m app.scripts.create_admin
 ```
 
 # 🏗 Arquitectura
@@ -134,8 +144,8 @@ pytest --cov=backend/app --cov-report=term-missing
 
 Actualmente el proyecto cuenta con:
 
-- ✅ 12 pruebas automatizadas
-- ✅ 91% de cobertura
+- ✅ 45 pruebas automatizadas
+- ✅ 85% de cobertura
 - ✅ Ruff
 - ✅ GitHub Actions
 - ✅ Docker
@@ -182,9 +192,10 @@ PostgreSQL
 - [x] Pipeline
 - [x] Docker
 - [x] GitHub Actions
-- [x] Cobertura >90%
+- [x] Cobertura >80%
 - [ ] Despliegue en la nube
-- [ ] Frontend web
+- [x] Frontend web
+- [x] Catálogo y cotizaciones
 
 ---
 

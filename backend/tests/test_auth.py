@@ -1,122 +1,89 @@
 from uuid import uuid4
 
-from fastapi.testclient import TestClient
 
-from backend.app.main import app
-
-client = TestClient(app)
-
-
-def test_register_user():
-    unique_email = f"test_{uuid4().hex}@example.com"
-
-    response = client.post(
-        "/users",
-        json={
-            "full_name": "Usuario de Prueba",
-            "email": unique_email,
-            "password": "Password123",
-            "role": "user",
-        },
-    )
-
-    assert response.status_code == 201
-
-    data = response.json()
-
-    assert data["full_name"] == "Usuario de Prueba"
-    assert data["email"] == unique_email
-    assert data["role"] == "user"
-    assert data["is_active"] is True
-    assert "id" in data
-    assert "created_at" in data
-    assert "password" not in data
-
-
-def test_login_user():
-    unique_email = f"login_{uuid4().hex}@example.com"
-    password = "Password123"
-
-    register_response = client.post(
-        "/users",
-        json={
-            "full_name": "Usuario Login",
-            "email": unique_email,
-            "password": password,
-            "role": "user",
-        },
-    )
-
-    assert register_response.status_code == 201
-
-    login_response = client.post(
-        "/auth/login",
-        data={
-            "username": unique_email,
-            "password": password,
-        },
-    )
-
-    assert login_response.status_code == 200
-
-    data = login_response.json()
-
-    assert "access_token" in data
-    assert data["token_type"] == "bearer"
-
-def test_login_with_incorrect_password():
-    unique_email = f"wrong_password_{uuid4().hex}@example.com"
-
-    register_response = client.post(
-        "/users",
-        json={
-            "full_name": "Usuario Contraseña Incorrecta",
-            "email": unique_email,
-            "password": "Password123",
-            "role": "user",
-        },
-    )
-
-    assert register_response.status_code == 201
-
-    login_response = client.post(
-        "/auth/login",
-        data={
-            "username": unique_email,
-            "password": "IncorrectPassword123",
-        },
-    )
-
-    assert login_response.status_code == 401
-
-    data = login_response.json()
-
-    assert "detail" in data
-
-
-def test_register_duplicate_email():
-    unique_email = f"duplicate_{uuid4().hex}@example.com"
-
-    user_data = {
-        "full_name": "Usuario Duplicado",
-        "email": unique_email,
+def new_user(**changes):
+    return {
+        "full_name": "Usuario de Prueba",
+        "email": f"test_{uuid4().hex}@example.com",
         "password": "Password123",
-        "role": "user",
+        "role": "sales",
+        **changes,
     }
 
-    first_response = client.post(
-        "/users",
-        json=user_data,
+
+def test_admin_creates_user_who_can_login(client, login):
+    headers = login("admin")
+    user = new_user()
+
+    created = client.post("/users", headers=headers, json=user)
+    assert created.status_code == 201
+    data = created.json()
+    assert data["email"] == user["email"]
+    assert data["role"] == "sales"
+    assert "password" not in data and "hashed_password" not in data
+
+    session = client.post(
+        "/auth/login",
+        data={"username": user["email"], "password": user["password"]},
     )
+    assert session.status_code == 200
+    assert session.json()["token_type"] == "bearer"
 
-    second_response = client.post(
-        "/users",
-        json=user_data,
+    token = {"Authorization": f"Bearer {session.json()['access_token']}"}
+    assert client.get("/auth/me", headers=token).json()["email"] == user["email"]
+
+
+def test_user_management_requires_admin(client, login):
+    assert client.post("/users", json=new_user()).status_code == 401
+    for role in ("sales", "supervisor"):
+        response = client.post("/users", headers=login(role), json=new_user())
+        assert response.status_code == 403
+
+
+def test_update_and_delete_user(client, login):
+    headers = login("admin")
+    user = new_user()
+    user_id = client.post("/users", headers=headers, json=user).json()["id"]
+
+    updated = client.put(
+        f"/users/{user_id}",
+        headers=headers,
+        json={"role": "supervisor", "password": "OtraClave123"},
     )
+    assert updated.status_code == 200
+    assert updated.json()["role"] == "supervisor"
+    assert any(u["id"] == user_id for u in client.get("/users", headers=headers).json())
 
-    assert first_response.status_code == 201
-    assert second_response.status_code == 409
+    session = client.post(
+        "/auth/login", data={"username": user["email"], "password": "OtraClave123"}
+    )
+    assert session.status_code == 200
 
-    data = second_response.json()
+    assert client.delete(f"/users/{user_id}", headers=headers).status_code == 204
+    assert client.delete(f"/users/{user_id}", headers=headers).status_code == 404
 
-    assert "detail" in data
+
+def test_inactive_user_cannot_login(client, login):
+    user = new_user(is_active=False)
+    client.post("/users", headers=login("admin"), json=user)
+    response = client.post(
+        "/auth/login",
+        data={"username": user["email"], "password": user["password"]},
+    )
+    assert response.status_code == 403
+
+
+def test_login_with_incorrect_password(client, login):
+    user = new_user()
+    client.post("/users", headers=login("admin"), json=user)
+    response = client.post(
+        "/auth/login", data={"username": user["email"], "password": "Incorrecta123"}
+    )
+    assert response.status_code == 401
+
+
+def test_register_duplicate_email(client, login):
+    headers = login("admin")
+    user = new_user()
+    assert client.post("/users", headers=headers, json=user).status_code == 201
+    assert client.post("/users", headers=headers, json=user).status_code == 409

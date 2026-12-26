@@ -1,11 +1,10 @@
-from sqlalchemy import select
-from sqlalchemy.orm import Session
-
 from backend.app.models.opportunity import Opportunity
 from backend.app.schemas.opportunity import (
     OpportunityCreate,
     OpportunityUpdate,
 )
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 
 def get_opportunity_by_id(
