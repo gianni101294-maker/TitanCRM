@@ -27,6 +27,14 @@ export const PERMISSIONS = {
   ACTIVITIES_DELETE: "activities.delete",
   ACTIVITIES_EXPORT: "activities.export",
 
+  PRODUCTS_VIEW: "products.view",
+  PRODUCTS_MANAGE: "products.manage",
+  PRODUCTS_DELETE: "products.delete",
+  COSTS_VIEW: "costs.view",
+
+  QUOTES_VIEW: "quotes.view",
+  QUOTES_DELETE: "quotes.delete",
+
   REPORTS_VIEW: "reports.view",
   REPORTS_EXPORT_EXCEL: "reports.export.excel",
   REPORTS_EXPORT_PDF: "reports.export.pdf",
@@ -74,6 +82,12 @@ const supervisorPermissions: Permission[] = [
   PERMISSIONS.ACTIVITIES_EDIT,
   PERMISSIONS.ACTIVITIES_EXPORT,
 
+  PERMISSIONS.PRODUCTS_VIEW,
+  PERMISSIONS.PRODUCTS_MANAGE,
+  PERMISSIONS.COSTS_VIEW,
+
+  PERMISSIONS.QUOTES_VIEW,
+
   PERMISSIONS.REPORTS_VIEW,
   PERMISSIONS.REPORTS_EXPORT_EXCEL,
   PERMISSIONS.REPORTS_EXPORT_PDF,
@@ -95,6 +109,9 @@ const salesPermissions: Permission[] = [
   PERMISSIONS.ACTIVITIES_VIEW,
   PERMISSIONS.ACTIVITIES_CREATE,
   PERMISSIONS.ACTIVITIES_EDIT,
+
+  PERMISSIONS.PRODUCTS_VIEW,
+  PERMISSIONS.QUOTES_VIEW,
 ];
 
 export const permissionsByRole: Record<

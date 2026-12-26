@@ -98,6 +98,30 @@ const UsersPage = lazy(() =>
   ),
 );
 
+const ProductsPage = lazy(() =>
+  import("@/features/products").then((module) => ({
+    default: module.ProductsPage,
+  })),
+);
+
+const QuotesPage = lazy(() =>
+  import("@/features/quotes").then((module) => ({
+    default: module.QuotesPage,
+  })),
+);
+
+const QuoteEditorPage = lazy(() =>
+  import("@/features/quotes").then((module) => ({
+    default: module.QuoteEditorPage,
+  })),
+);
+
+const SettingsPage = lazy(() =>
+  import("@/features/settings").then((module) => ({
+    default: module.SettingsPage,
+  })),
+);
+
 function App() {
   return (
     <Suspense
@@ -229,6 +253,50 @@ function App() {
                 }
               >
                 <UsersPage />
+              </PermissionRoute>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/products"
+          element={
+            <ProtectedRoute>
+              <PermissionRoute permission={PERMISSIONS.PRODUCTS_VIEW}>
+                <ProductsPage />
+              </PermissionRoute>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/quotes"
+          element={
+            <ProtectedRoute>
+              <PermissionRoute permission={PERMISSIONS.QUOTES_VIEW}>
+                <QuotesPage />
+              </PermissionRoute>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/quotes/:quoteId"
+          element={
+            <ProtectedRoute>
+              <PermissionRoute permission={PERMISSIONS.QUOTES_VIEW}>
+                <QuoteEditorPage />
+              </PermissionRoute>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/settings"
+          element={
+            <ProtectedRoute>
+              <PermissionRoute permission={PERMISSIONS.SETTINGS_VIEW}>
+                <SettingsPage />
               </PermissionRoute>
             </ProtectedRoute>
           }
