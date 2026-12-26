@@ -40,6 +40,7 @@ export interface QuoteItem {
   quantity: string;
   unit_price: string;
   line_total: string;
+  below_minimum: boolean;
   unit_cost: string | null;
 }
 

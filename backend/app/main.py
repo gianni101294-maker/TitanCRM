@@ -22,6 +22,7 @@ from app.api.routes.reports import (
     router as reports_router,
 )
 from app.api.routes.users import router as users_router
+from app.core.config import settings
 
 app = FastAPI(
     title="TitanCRM API",
@@ -35,6 +36,11 @@ app.add_middleware(
         "http://localhost:5173",
         "http://127.0.0.1:5173",
         "https://titancrm.onrender.com",
+        *(
+            origin.strip().rstrip("/")
+            for origin in settings.CORS_ORIGINS.split(",")
+            if origin.strip()
+        ),
     ],
     allow_credentials=True,
     allow_methods=["*"],

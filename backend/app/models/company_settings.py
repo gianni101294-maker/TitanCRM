@@ -20,5 +20,9 @@ class CompanySettings(Base):
     currency: Mapped[str] = mapped_column(String(3), nullable=False)
     exchange_rate: Mapped[Decimal | None] = mapped_column(Numeric(10, 4))
     tax_percent: Mapped[Decimal] = mapped_column(Numeric(5, 2), nullable=False)
+    # Un vendedor no puede enviar por debajo del costo más este porcentaje.
+    min_markup_percent: Mapped[Decimal] = mapped_column(
+        Numeric(6, 2), nullable=False, default=Decimal(0), server_default="0"
+    )
     validity_days: Mapped[int] = mapped_column(Integer, nullable=False)
     terms: Mapped[str | None] = mapped_column(Text)

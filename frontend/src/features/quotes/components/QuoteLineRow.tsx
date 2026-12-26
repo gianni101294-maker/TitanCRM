@@ -36,6 +36,11 @@ export const QuoteLineRow = memo(function QuoteLineRow({
       <TableCell>{index + 1}</TableCell>
       <TableCell sx={{ whiteSpace: "nowrap" }}>
         {line.sku ?? "—"}
+        {line.below_minimum && (
+          <Typography variant="caption" color="error" sx={{ display: "block" }}>
+            Bajo el mínimo
+          </Typography>
+        )}
         {!line.product_id && (
           <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
             Fuera del catálogo

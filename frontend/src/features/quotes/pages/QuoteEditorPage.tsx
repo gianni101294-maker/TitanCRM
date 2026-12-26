@@ -215,6 +215,8 @@ function QuoteEditor({ quoteId }: { quoteId: number | null }) {
   const rate = Number(header.exchange_rate);
   const withoutPrice = lines.filter((line) => !isPositive(line.unit_price)).length;
 
+  const belowMinimum = readOnly ? 0 : lines.filter((line) => line.below_minimum).length;
+
   function setField<K extends keyof HeaderForm>(field: K, value: HeaderForm[K]) {
     setForm((current) => current && { ...current, [field]: value });
     setIsDirty(true);
@@ -379,6 +381,15 @@ function QuoteEditor({ quoteId }: { quoteId: number | null }) {
     run(async () => {
       const saved = await current();
       if (!saved || !company) return;
+      if (
+        !showCosts &&
+        saved.status === "draft" &&
+        saved.items.some((item) => item.below_minimum)
+      ) {
+        setError("Hay precios por debajo del mínimo. Súbelos o pide a un supervisor que envíe la cotización.");
+        goToSaved(saved);
+        return;
+      }
       await downloadQuotePdf(saved, company);
       goToSaved(saved);
     }, "No se pudo generar el PDF.");
@@ -569,6 +580,17 @@ function QuoteEditor({ quoteId }: { quoteId: number | null }) {
             <Alert severity="warning" sx={{ mb: 2 }}>
               {withoutPrice === 1 ? "Falta el precio de 1 partida" : `Falta el precio de ${withoutPrice} partidas`}.
               Complétalo antes de enviar la cotización.
+            </Alert>
+          )}
+
+          {belowMinimum > 0 && (
+            <Alert severity={showCosts ? "warning" : "error"} sx={{ mb: 2 }}>
+              {belowMinimum === 1
+                ? "1 partida está por debajo del precio mínimo para vendedores."
+                : `${belowMinimum} partidas están por debajo del precio mínimo para vendedores.`}{" "}
+              {showCosts
+                ? "Tú puedes enviarla de todos modos."
+                : "Sube esos precios y guarda, o pide a un supervisor que la envíe."}
             </Alert>
           )}
 
