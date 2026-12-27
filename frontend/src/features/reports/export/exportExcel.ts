@@ -1,4 +1,4 @@
-import * as XLSX from "xlsx";
+import writeExcelFile, { type SheetData } from "write-excel-file/browser";
 
 export interface ExcelSheet {
   name: string;
@@ -27,7 +27,16 @@ function sanitizeFileName(fileName: string) {
     : `${cleanName}.xlsx`;
 }
 
-export function exportToExcel({
+function columnWidth(header: string, rows: ExcelSheet["rows"]) {
+  const longest = Math.max(
+    header.length,
+    ...rows.map((row) => String(row[header] ?? "").length),
+  );
+
+  return { width: Math.min(Math.max(longest + 2, 12), 40) };
+}
+
+export async function exportToExcel({
   fileName,
   sheets,
 }: ExportExcelOptions) {
@@ -37,59 +46,26 @@ export function exportToExcel({
     );
   }
 
-  const workbook = XLSX.utils.book_new();
+  await writeExcelFile(
+    sheets.map((sheet, index) => {
+      const headers = Object.keys(sheet.rows[0] ?? {});
+      const data: SheetData = headers.length
+        ? [
+            headers.map((value) => ({
+              value,
+              fontWeight: "bold" as const,
+              backgroundColor: "#ffaa1f",
+            })),
+            ...sheet.rows.map((row) => headers.map((header) => row[header] ?? null)),
+          ]
+        : [["Sin datos disponibles"]];
 
-  sheets.forEach((sheet, index) => {
-    const sheetName =
-      sanitizeSheetName(sheet.name) ||
-      `Hoja ${index + 1}`;
-
-    const worksheet =
-      sheet.rows.length > 0
-        ? XLSX.utils.json_to_sheet(sheet.rows)
-        : XLSX.utils.aoa_to_sheet([
-            ["Sin datos disponibles"],
-          ]);
-
-    if (sheet.rows.length > 0) {
-      const headers = Object.keys(sheet.rows[0]);
-
-      worksheet["!cols"] = headers.map((header) => {
-        const longestValue = sheet.rows.reduce(
-          (currentLength, row) => {
-            const cellValue = String(
-              row[header] ?? "",
-            );
-
-            return Math.max(
-              currentLength,
-              cellValue.length,
-            );
-          },
-          header.length,
-        );
-
-        return {
-          wch: Math.min(
-            Math.max(longestValue + 2, 12),
-            40,
-          ),
-        };
-      });
-    }
-
-    XLSX.utils.book_append_sheet(
-      workbook,
-      worksheet,
-      sheetName,
-    );
-  });
-
-  XLSX.writeFile(
-    workbook,
-    sanitizeFileName(fileName),
-    {
-      compression: true,
-    },
-  );
+      return {
+        sheet: sanitizeSheetName(sheet.name) || `Hoja ${index + 1}`,
+        data,
+        columns: headers.map((header) => columnWidth(header, sheet.rows)),
+        stickyRowsCount: headers.length ? 1 : 0,
+      };
+    }),
+  ).toFile(sanitizeFileName(fileName));
 }

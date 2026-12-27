@@ -87,3 +87,25 @@ def test_register_duplicate_email(client, login):
     user = new_user()
     assert client.post("/users", headers=headers, json=user).status_code == 201
     assert client.post("/users", headers=headers, json=user).status_code == 409
+
+
+def test_login_blocks_after_many_failures(client, login):
+    user = new_user()
+    client.post("/users", headers=login("admin"), json=user)
+
+    def attempt(password, address="10.0.0.1"):
+        return client.post(
+            "/auth/login",
+            data={"username": user["email"], "password": password},
+            headers={"X-Forwarded-For": address},
+        ).status_code
+
+    assert [attempt("Incorrecta123") for _ in range(10)] == [401] * 10
+    assert attempt(user["password"]) == 429
+    # Quien ataca desde otra dirección no deja fuera al dueño de la cuenta.
+    assert attempt(user["password"], "10.0.0.2") == 200
+
+
+def test_api_docs_are_not_public(client):
+    assert client.get("/docs").status_code == 404
+    assert client.get("/openapi.json").status_code == 404

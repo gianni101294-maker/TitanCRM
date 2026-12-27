@@ -1,10 +1,10 @@
-# 🚀 TitanCRM
+# CRM JFG SAC (TitanCRM)
 
 ![Python](https://img.shields.io/badge/Python-3.13-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.139-green)
 ![Docker](https://img.shields.io/badge/Docker-Ready-blue)
-![Coverage](https://img.shields.io/badge/Coverage-85%25-brightgreen)
-![Tests](https://img.shields.io/badge/Tests-45-success)
+![Coverage](https://img.shields.io/badge/Coverage-89%25-brightgreen)
+![Tests](https://img.shields.io/badge/Tests-55-success)
 
 Un CRM (Customer Relationship Management) desarrollado con **FastAPI**, **PostgreSQL** y **Docker**, diseñado para gestionar clientes, oportunidades comerciales y actividades, siguiendo una arquitectura limpia y buenas prácticas de desarrollo.
 
@@ -94,12 +94,11 @@ python -m app.scripts.create_admin
 ```
 backend/
 │
-├── api/
+├── api/routes/
 ├── auth/
 ├── core/
 ├── database/
 ├── models/
-├── repositories/
 ├── schemas/
 ├── services/
 └── tests/
@@ -109,7 +108,6 @@ La aplicación sigue una arquitectura por capas:
 
 - API
 - Servicios
-- Repositorios
 - Base de datos
 
 ---
@@ -120,7 +118,7 @@ La aplicación sigue una arquitectura por capas:
 docker compose up --build
 ```
 
-Swagger:
+Documentación de la API (requiere `ENABLE_DOCS=true` en `.env`):
 
 ```
 http://localhost:8000/docs
@@ -146,8 +144,8 @@ pytest --cov=backend/app --cov-report=term-missing
 
 Actualmente el proyecto cuenta con:
 
-- ✅ 45 pruebas automatizadas
-- ✅ 85% de cobertura
+- ✅ 55 pruebas automatizadas
+- ✅ 89% de cobertura
 - ✅ Ruff
 - ✅ GitHub Actions
 - ✅ Docker

@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     BUSINESS_TIMEZONE: str = "America/Lima"
     # Direcciones web desde las que se abre el CRM, separadas por comas.
     CORS_ORIGINS: str = ""
+    # Muestra la documentación técnica de la API en /docs. Solo para desarrollo.
+    ENABLE_DOCS: bool = False
 
     model_config = SettingsConfigDict(
         env_file=(".env", "../.env"),

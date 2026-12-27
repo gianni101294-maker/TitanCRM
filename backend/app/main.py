@@ -25,8 +25,11 @@ from app.api.routes.users import router as users_router
 from app.core.config import settings
 
 app = FastAPI(
-    title="TitanCRM API",
-    version="1.0.0",
+    title="CRM JFG SAC",
+    version="2.0.0",
+    docs_url="/docs" if settings.ENABLE_DOCS else None,
+    redoc_url=None,
+    openapi_url="/openapi.json" if settings.ENABLE_DOCS else None,
 )
 
 

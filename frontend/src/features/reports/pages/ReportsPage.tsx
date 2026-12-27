@@ -571,7 +571,7 @@ export function ReportsPage() {
         "../export/exportExcel"
       );
 
-    exportToExcel({
+    await exportToExcel({
       fileName:
         `JFG-Reportes-${period}`,
 
