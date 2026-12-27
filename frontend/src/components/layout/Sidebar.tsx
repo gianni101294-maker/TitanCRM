@@ -174,7 +174,7 @@ export function Sidebar({
   const sidebarContent = (
     <Box
       sx={{
-        width: SIDEBAR_WIDTH,
+        width: "100%",
         minHeight: "100%",
         bgcolor: BRAND.black,
         color: "white",
@@ -424,6 +424,10 @@ export function Sidebar({
             boxSizing:
               "border-box",
             border: 0,
+            bgcolor: BRAND.black,
+            overflowX: "hidden",
+            scrollbarWidth: "thin",
+            scrollbarColor: "#4a4a4a #000000",
           },
         }}
       >
@@ -445,6 +449,10 @@ export function Sidebar({
             boxSizing:
               "border-box",
             border: 0,
+            bgcolor: BRAND.black,
+            overflowX: "hidden",
+            scrollbarWidth: "thin",
+            scrollbarColor: "#4a4a4a #000000",
           },
         }}
       >
