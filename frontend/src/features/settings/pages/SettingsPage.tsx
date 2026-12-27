@@ -15,6 +15,8 @@ import {
 import { PageHeader } from "@/components/common/PageHeader";
 import { DashboardLayout } from "@/layouts/DashboardLayout";
 import { getErrorMessage } from "@/utils/format";
+import { CategoryMarkupsCard } from "../components/CategoryMarkupsCard";
+import { LogoCard } from "../components/LogoCard";
 import {
   getCompanySettings,
   saveCompanySettings,
@@ -47,7 +49,11 @@ export function SettingsPage() {
     setIsSaving(true);
     setError("");
     try {
-      setForm(await saveCompanySettings({ ...form, exchange_rate: form.exchange_rate || null }));
+      setForm(await saveCompanySettings({
+          ...form,
+          exchange_rate: form.exchange_rate || null,
+          default_markup_percent: form.default_markup_percent || null,
+        }));
       setMessage("Configuración guardada.");
     } catch (failure) {
       setError(getErrorMessage(failure, "No se pudo guardar la configuración."));
@@ -109,6 +115,10 @@ export function SettingsPage() {
               {field("exchange_rate", "Tipo de cambio (soles por dólar)", number(0.0001, 1000, "any"))}
               {field("tax_percent", "IGV (%)", { required: true, ...number(0, 100, "any") })}
               {field("validity_days", "Validez (días)", { required: true, ...number(1, 365, "1") })}
+              {field("default_markup_percent", "Ganancia general (%)", {
+                ...number(0, 1000, "any"),
+                helperText: "Sobre el costo, si el cliente y la categoría no tienen una propia.",
+              })}
               {field("min_markup_percent", "Recargo mínimo para vendedores (%)", {
                 required: true,
                 ...number(0, 1000, "any"),
@@ -127,6 +137,8 @@ export function SettingsPage() {
           </CardContent>
         </Card>
       )}
+      {form && <LogoCard onMessage={setMessage} />}
+      {form && <CategoryMarkupsCard onMessage={setMessage} />}
       <Snackbar open={Boolean(message)} autoHideDuration={4000} onClose={() => setMessage("")} message={message} />
     </DashboardLayout>
   );

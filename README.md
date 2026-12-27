@@ -20,6 +20,8 @@ Un CRM (Customer Relationship Management) desarrollado con **FastAPI**, **Postgr
 - 📊 Dashboard con métricas del negocio.
 - 📈 Pipeline comercial.
 - 📦 Catálogo de materiales con costos, precios e importación desde Excel.
+- 🔒 Cada vendedor ve solo sus clientes y lo relacionado con ellos.
+- 📱 Instalable en celular y computadora (PWA).
 - 🧾 Cotizaciones con precios editables, carga de pedidos en Excel y descarga en PDF.
 - 🧪 Pruebas automatizadas con Pytest.
 - 📊 Cobertura de pruebas superior al 80%.

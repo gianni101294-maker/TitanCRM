@@ -1,4 +1,4 @@
-import type { FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Add, Edit } from "@mui/icons-material";
 import {
   Alert,
@@ -9,6 +9,7 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  MenuItem,
   TextField,
 } from "@mui/material";
 
@@ -16,6 +17,9 @@ import type {
   Customer,
   CustomerCreate,
 } from "../api/customers";
+import { usePermissions } from "@/features/auth/hooks/usePermissions";
+import { PERMISSIONS } from "@/features/auth/permissions";
+import { getUserOptions, type UserOption } from "@/features/users/api/users";
 
 interface CustomerFormDialogProps {
   open: boolean;
@@ -25,9 +29,9 @@ interface CustomerFormDialogProps {
   isSaving: boolean;
   onClose: () => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
-  onFieldChange: (
-    field: keyof CustomerCreate,
-    value: string,
+  onFieldChange: <K extends keyof CustomerCreate>(
+    field: K,
+    value: CustomerCreate[K],
   ) => void;
 }
 
@@ -42,6 +46,14 @@ export function CustomerFormDialog({
   onFieldChange,
 }: CustomerFormDialogProps) {
   const isEditing = Boolean(customer);
+  const { can } = usePermissions();
+  const canManage = can(PERMISSIONS.COSTS_VIEW);
+  const [users, setUsers] = useState<UserOption[]>([]);
+
+  useEffect(() => {
+    if (!open || !canManage) return;
+    getUserOptions().then(setUsers).catch(() => setUsers([]));
+  }, [open, canManage]);
 
   return (
     <Dialog
@@ -127,6 +139,44 @@ export function CustomerFormDialog({
             required
             margin="normal"
           />
+          {canManage && (
+            <>
+              <TextField
+                select
+                fullWidth
+                margin="normal"
+                label="Vendedor a cargo"
+                value={
+                  users.some((user) => user.id === formData.owner_id)
+                    ? formData.owner_id
+                    : ""
+                }
+                onChange={(event) =>
+                  onFieldChange("owner_id", Number(event.target.value) || null)
+                }
+                helperText="Un vendedor solo ve los clientes que tiene a cargo."
+              >
+                <MenuItem value="">Sin asignar</MenuItem>
+                {users.map((user) => (
+                  <MenuItem key={user.id} value={user.id}>
+                    {user.full_name}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                fullWidth
+                margin="normal"
+                type="number"
+                label="Ganancia para este cliente (%)"
+                value={formData.markup_percent ?? ""}
+                onChange={(event) =>
+                  onFieldChange("markup_percent", event.target.value || null)
+                }
+                slotProps={{ htmlInput: { min: 0, max: 1000, step: "any" } }}
+                helperText="Sobre el costo. Vacía: usa la de la categoría o la general."
+              />
+            </>
+          )}
         </DialogContent>
 
         <DialogActions sx={{ px: 3, pb: 3 }}>

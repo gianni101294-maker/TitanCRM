@@ -65,6 +65,12 @@ interface PipelineColumnProps {
       OpportunityStage,
   ) => void;
 
+  onMove: (
+    opportunity: Opportunity,
+    source: OpportunityStage,
+    target: OpportunityStage,
+  ) => void;
+
   onDragStart: (
     event:
       DragEvent<HTMLDivElement>,
@@ -89,6 +95,7 @@ export function PipelineColumn({
   onDragOver,
   onDragLeave,
   onDrop,
+  onMove,
   onDragStart,
   onDragEnd,
 }: PipelineColumnProps) {
@@ -257,6 +264,7 @@ export function PipelineColumn({
                 draggedOpportunity?.id ===
                 opportunity.id
               }
+              onMove={onMove}
               onDragStart={
                 onDragStart
               }

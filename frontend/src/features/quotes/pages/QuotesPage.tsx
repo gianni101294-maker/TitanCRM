@@ -13,11 +13,12 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableRow,
   TextField,
 } from "@mui/material";
+
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { Link as RouterLink } from "react-router-dom";
 
 import { EmptyState } from "@/components/common/EmptyState";
@@ -85,7 +86,7 @@ export function QuotesPage() {
               description={quotes.length ? "Prueba con otra búsqueda." : "Crea la primera y descárgala en PDF."}
             />
           ) : (
-            <TableContainer>
+            <ResponsiveTable>
               <Table size="small">
                 <TableHead>
                   <TableRow>
@@ -126,7 +127,7 @@ export function QuotesPage() {
                   ))}
                 </TableBody>
               </Table>
-            </TableContainer>
+            </ResponsiveTable>
           )}
         </CardContent>
       </Card>

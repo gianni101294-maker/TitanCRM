@@ -87,6 +87,8 @@ class ImportOptions(BaseModel):
     brand: text(100) | None = None
     markup_percent: Annotated[Decimal, Field(ge=0, le=1000)] | None = None
     dry_run: bool = True
+    # Para aplicar la ganancia propia del cliente al leer un pedido.
+    customer_id: int | None = None
 
 
 class ImportIssue(BaseModel):

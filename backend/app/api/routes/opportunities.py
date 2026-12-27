@@ -4,7 +4,10 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from app.auth.permissions import AdminUser, AuthenticatedCommercialUser
+from app.auth.scope import owner_filter, require_customer
 from app.database.session import get_db
+from app.models.opportunity import Opportunity
+from app.models.user import User
 from app.schemas.opportunity import (
     OpportunityCreate,
     OpportunityResponse,
@@ -27,6 +30,13 @@ router = APIRouter(
 )
 
 
+def require_opportunity(db: Session, user: User, opportunity_id: int) -> Opportunity:
+    """Lanza ValueError si no existe y 404 si es de otro vendedor."""
+    opportunity = get_opportunity(db, opportunity_id)
+    require_customer(db, user, opportunity.customer_id, "Oportunidad no encontrada.")
+    return opportunity
+
+
 @router.get(
     "",
     response_model=list[OpportunityResponse],
@@ -38,7 +48,7 @@ def get_all_opportunities(
     ],
     current_user: AuthenticatedCommercialUser,
 ):
-    return list_opportunities(db)
+    return list_opportunities(db, owner_filter(current_user))
 
 
 @router.get(
@@ -54,10 +64,7 @@ def get_one_opportunity(
     current_user: AuthenticatedCommercialUser,
 ):
     try:
-        return get_opportunity(
-            db,
-            opportunity_id,
-        )
+        return require_opportunity(db, current_user, opportunity_id)
     except ValueError as error:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -78,10 +85,7 @@ def get_events_for_opportunity(
     current_user: AuthenticatedCommercialUser,
 ):
     try:
-        get_opportunity(
-            db,
-            opportunity_id,
-        )
+        require_opportunity(db, current_user, opportunity_id)
     except ValueError as error:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -106,6 +110,8 @@ def get_by_customer(
     ],
     current_user: AuthenticatedCommercialUser,
 ):
+    require_customer(db, current_user, customer_id)
+
     try:
         return list_customer_opportunities(
             db,
@@ -131,6 +137,8 @@ def create_new_opportunity(
     ],
     current_user: AuthenticatedCommercialUser,
 ):
+    require_customer(db, current_user, payload.customer_id)
+
     try:
         return register_opportunity(
             db,
@@ -157,7 +165,10 @@ def update_existing_opportunity(
     ],
     current_user: AuthenticatedCommercialUser,
 ):
+    require_customer(db, current_user, payload.customer_id)
+
     try:
+        require_opportunity(db, current_user, opportunity_id)
         return edit_opportunity(
             db,
             opportunity_id,

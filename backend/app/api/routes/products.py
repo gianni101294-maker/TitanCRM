@@ -19,6 +19,7 @@ from app.auth.permissions import (
     AuthenticatedCommercialUser,
     can_view_costs,
 )
+from app.auth.scope import require_customer
 from app.database.session import get_db
 from app.models.product import Product
 from app.models.user import User
@@ -133,6 +134,7 @@ def read_order_lines(
 ):
     """Lee un pedido en Excel y lo cruza con el catálogo, sin guardar nada."""
     try:
+        require_customer(db, current_user, options.customer_id)
         return product_import_service.read_order(db, content, options)
     except ValueError as error:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from error

@@ -11,6 +11,8 @@ import {
   Box,
   Card,
   CardContent,
+  MenuItem,
+  TextField,
   Typography,
 } from "@mui/material";
 
@@ -21,6 +23,7 @@ import type {
 
 import {
   formatPipelineCurrency,
+  pipelineStageConfig,
 } from "../utils/pipeline";
 
 interface PipelineCardProps {
@@ -38,6 +41,12 @@ interface PipelineCardProps {
 
   isBeingDragged:
     boolean;
+
+  onMove: (
+    opportunity: Opportunity,
+    source: OpportunityStage,
+    target: OpportunityStage,
+  ) => void;
 
   onDragStart: (
     event:
@@ -58,6 +67,7 @@ export function PipelineCard({
   customerName,
   isMoving,
   isBeingDragged,
+  onMove,
   onDragStart,
   onDragEnd,
 }: PipelineCardProps) {
@@ -221,6 +231,29 @@ export function PipelineCard({
           Oportunidad #
           {opportunity.id}
         </Typography>
+
+        <TextField
+          select
+          fullWidth
+          size="small"
+          label="Mover a"
+          value={stage}
+          disabled={isMoving}
+          onChange={(event) =>
+            onMove(
+              opportunity,
+              stage,
+              event.target.value as OpportunityStage,
+            )
+          }
+          sx={{ mt: 1.5 }}
+        >
+          {pipelineStageConfig.map((item) => (
+            <MenuItem key={item.key} value={item.key}>
+              {item.label}
+            </MenuItem>
+          ))}
+        </TextField>
       </CardContent>
     </Card>
   );

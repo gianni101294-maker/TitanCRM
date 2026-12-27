@@ -13,6 +13,7 @@ import {
   type User,
   type UserCreate,
 } from "../api/users";
+import { getErrorMessage } from "@/utils/format";
 import { USER_ROLES } from "@/features/auth/roles";
 
 const initialFormData: UserCreate = {
@@ -22,17 +23,6 @@ const initialFormData: UserCreate = {
   role: USER_ROLES.SALES,
   is_active: true,
 };
-
-function getErrorMessage(
-  error: unknown,
-  fallbackMessage: string,
-) {
-  if (error instanceof Error) {
-    return error.message;
-  }
-
-  return fallbackMessage;
-}
 
 export function useUsers() {
   const [users, setUsers] = useState<User[]>([]);
@@ -196,11 +186,10 @@ export function useUsers() {
       return "Ingresa un correo electrónico válido.";
     }
 
-    if (
-      !editingUser &&
-      formData.password.trim().length < 6
-    ) {
-      return "La contraseña debe tener al menos 6 caracteres.";
+    const needsPassword = !editingUser || formData.password !== "";
+
+    if (needsPassword && formData.password.length < 8) {
+      return "La contraseña debe tener al menos 8 caracteres.";
     }
 
     return "";
@@ -227,6 +216,9 @@ export function useUsers() {
             email: formData.email,
             role: formData.role,
             is_active: formData.is_active,
+            ...(formData.password && {
+              password: formData.password,
+            }),
           },
         );
 

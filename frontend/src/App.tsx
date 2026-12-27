@@ -127,7 +127,7 @@ function App() {
     <Suspense
       fallback={
         <LoadingPage
-          message="Cargando TitanCRM..."
+          message="Cargando..."
           minHeight="100vh"
         />
       }

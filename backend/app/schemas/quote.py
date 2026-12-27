@@ -101,6 +101,9 @@ class CompanySettingsSave(BaseModel):
     tax_percent: Percent = Decimal(18)
     validity_days: ValidityDays = 15
     terms: text(8000) | None = None
+    default_markup_percent: Annotated[
+        Decimal, Field(ge=0, le=1000, max_digits=6, decimal_places=2)
+    ] | None = None
     min_markup_percent: Annotated[
         Decimal, Field(ge=0, le=1000, max_digits=6, decimal_places=2)
     ] = Decimal(0)
@@ -111,3 +114,20 @@ class CompanySettingsResponse(CompanySettingsSave):
     min_markup_percent: Decimal | None = None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class CategoryMarkupRule(BaseModel):
+    category: text(100, 1)
+    markup_percent: Annotated[Decimal, Field(ge=0, le=1000, max_digits=6, decimal_places=2)]
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class PriceRequest(BaseModel):
+    customer_id: int | None = None
+    product_id: int
+
+
+class PriceResponse(BaseModel):
+    price: Decimal
+    currency: Currency

@@ -89,7 +89,7 @@ function Issues({ issues, total }: { issues: ImportIssue[]; total: number }) {
 
 type ExcelImportDialogProps = { onClose: () => void } & (
   | { mode: "catalog"; onImported: (result: ImportResult) => void }
-  | { mode: "order"; onRead: (result: OrderResult) => void }
+  | { mode: "order"; customerId: number | null; onRead: (result: OrderResult) => void }
 );
 
 export function ExcelImportDialog(props: ExcelImportDialogProps) {
@@ -107,9 +107,10 @@ export function ExcelImportDialog(props: ExcelImportDialogProps) {
 
   const sheet = sheets[sheetIndex] as SheetPreview | undefined;
   const needsMarkup = mapping.cost !== undefined && mapping.price === undefined;
+  const showsMarkup = mode === "order" || needsMarkup;
   const canContinue =
     (mapping.name !== undefined || mapping.sku !== undefined) &&
-    (!needsMarkup || (markup !== "" && Number(markup) >= 0));
+    (mode === "order" || !needsMarkup || (markup !== "" && Number(markup) >= 0));
 
   function selectSheet(list: SheetPreview[], index: number) {
     setSheetIndex(index);
@@ -157,7 +158,8 @@ export function ExcelImportDialog(props: ExcelImportDialogProps) {
       mapping,
       currency,
       brand: brand.trim() || null,
-      markup_percent: needsMarkup ? markup : null,
+      markup_percent: (showsMarkup && markup) || null,
+      customer_id: props.mode === "order" ? props.customerId : null,
       dry_run: !trial,
     };
     void run(async () => {
@@ -264,15 +266,19 @@ export function ExcelImportDialog(props: ExcelImportDialogProps) {
                   onChange={(event) => change(() => setBrand(event.target.value))}
                 />
               )}
-              {needsMarkup && (
+              {showsMarkup && (
                 <TextField
                   size="small"
                   type="number"
-                  required
+                  required={mode === "catalog"}
                   label="Recargo sobre el costo (%)"
                   value={markup}
                   onChange={(event) => change(() => setMarkup(event.target.value))}
-                  helperText="Escribe 0 para vender al costo. El IGV se suma en la cotización."
+                  helperText={
+                    mode === "order"
+                      ? "Vacío: usa las ganancias configuradas. El IGV va aparte."
+                      : "Escribe 0 para vender al costo. El IGV se suma en la cotización."
+                  }
                   slotProps={{ htmlInput: { min: 0, max: 1000, step: "any" } }}
                 />
               )}

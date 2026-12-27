@@ -30,6 +30,9 @@ import {
   useNavigate,
 } from "react-router-dom";
 
+import logo from "@/assets/logo-jfg.jpg";
+import { clearSession, getStoredUser } from "@/features/auth/session";
+import { BRAND } from "@/theme";
 import {
   PERMISSIONS,
   type Permission,
@@ -45,11 +48,6 @@ interface MenuItem {
   path: string;
   icon: ReactNode;
   permission: Permission;
-}
-
-interface StoredUser {
-  full_name?: string;
-  email?: string;
 }
 
 const menuItems: MenuItem[] = [
@@ -129,27 +127,6 @@ const menuItems: MenuItem[] = [
   },
 ];
 
-function getStoredUser():
-  | StoredUser
-  | null {
-  const storedValue =
-    localStorage.getItem(
-      "titancrm_user",
-    );
-
-  if (!storedValue) {
-    return null;
-  }
-
-  try {
-    return JSON.parse(
-      storedValue,
-    ) as StoredUser;
-  } catch {
-    return null;
-  }
-}
-
 interface SidebarProps {
   mobileOpen: boolean;
   onMobileClose: () => void;
@@ -182,17 +159,7 @@ export function Sidebar({
   }
 
   function handleLogout() {
-    localStorage.removeItem(
-      "titancrm_access_token",
-    );
-
-    localStorage.removeItem(
-      "titancrm_user",
-    );
-
-    localStorage.removeItem(
-      "titancrm_user_role",
-    );
+    clearSession();
 
     onMobileClose();
 
@@ -209,7 +176,7 @@ export function Sidebar({
       sx={{
         width: SIDEBAR_WIDTH,
         minHeight: "100%",
-        bgcolor: "#111827",
+        bgcolor: BRAND.black,
         color: "white",
         display: "flex",
         flexDirection: "column",
@@ -219,6 +186,7 @@ export function Sidebar({
         sx={{
           minHeight: 72,
           px: 2.5,
+          pb: 1.5,
         }}
       >
         <Box
@@ -226,16 +194,12 @@ export function Sidebar({
             minWidth: 0,
           }}
         >
-          <Typography
-            variant="h5"
-            component="div"
-            sx={{
-              fontWeight: 800,
-              whiteSpace: "nowrap",
-            }}
-          >
-            🚀 TitanCRM
-          </Typography>
+          <Box
+            component="img"
+            src={logo}
+            alt="JFG SAC"
+            sx={{ display: "block", width: 190, height: "auto", my: 1.5 }}
+          />
 
           {user?.full_name && (
             <Typography
@@ -306,6 +270,7 @@ export function Sidebar({
                 }
                 sx={{
                   mb: 0.5,
+                  borderLeft: "4px solid transparent",
                   borderRadius: 2,
                   minHeight: 48,
                   color:
@@ -319,15 +284,15 @@ export function Sidebar({
 
                   "&.Mui-selected": {
                     bgcolor:
-                      "rgba(37, 99, 235, 0.28)",
-                    color:
-                      "white",
+                      "rgba(255, 170, 31, 0.18)",
+                    borderLeftColor: BRAND.amber,
+                    color: BRAND.amber,
                   },
 
                   "&.Mui-selected:hover":
                     {
                       bgcolor:
-                        "rgba(37, 99, 235, 0.36)",
+                        "rgba(255, 170, 31, 0.26)",
                     },
 
                   "&:hover": {

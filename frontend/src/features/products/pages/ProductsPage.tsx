@@ -16,7 +16,6 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TablePagination,
   TableRow,
@@ -24,6 +23,8 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
+
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -211,7 +212,7 @@ export function ProductsPage() {
             />
           ) : (
             <>
-              <TableContainer>
+              <ResponsiveTable>
                 <Table size="small">
                   <TableHead>
                     <TableRow>
@@ -293,7 +294,7 @@ export function ProductsPage() {
                     })}
                   </TableBody>
                 </Table>
-              </TableContainer>
+              </ResponsiveTable>
               <TablePagination
                 component="div"
                 count={total}

@@ -8,11 +8,12 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableRow,
   Tooltip,
 } from "@mui/material";
+
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 
 import type { User } from "../api/users";
 import { PERMISSIONS } from "@/features/auth/permissions";
@@ -80,7 +81,7 @@ export function UserTable({
   }
 
   return (
-    <TableContainer sx={{ overflowX: "auto" }}>
+    <ResponsiveTable sx={{ overflowX: "auto" }}>
       <Table
         sx={{
           minWidth: canShowActions
@@ -203,7 +204,7 @@ export function UserTable({
                   description={
                     hasSearch
                       ? "Prueba con otro nombre, correo, rol o estado."
-                      : "Registra el primer usuario para comenzar a administrar el acceso a TitanCRM."
+                      : "Registra el primer usuario para comenzar a administrar el acceso al CRM."
                   }
                   actionLabel={
                     !hasSearch && canCreate
@@ -221,6 +222,6 @@ export function UserTable({
           )}
         </TableBody>
       </Table>
-    </TableContainer>
+    </ResponsiveTable>
   );
 }

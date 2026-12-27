@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.auth.permissions import AdminUser, AuthenticatedCommercialUser
+from app.auth.scope import owner_filter, require_customer
 from app.database.session import get_db
 from app.schemas.activity import (
     ActivityCreate,
@@ -19,6 +20,7 @@ from app.services.activity_service import (
     get_activities_by_opportunity,
     get_activity_by_id,
     get_activity_summary,
+    get_opportunity_by_id,
     get_overdue_activities,
     get_upcoming_activities,
     update_activity,
@@ -52,6 +54,7 @@ def list_activities(
         db,
         status=status_filter,
         activity_type=activity_type,
+        owner_id=owner_filter(current_user),
     )
 
 
@@ -66,7 +69,7 @@ def activity_summary(
     ],
     current_user: AuthenticatedCommercialUser,
 ):
-    return get_activity_summary(db)
+    return get_activity_summary(db, owner_filter(current_user))
 
 
 @router.get(
@@ -80,7 +83,7 @@ def overdue_activities(
     ],
     current_user: AuthenticatedCommercialUser,
 ):
-    return get_overdue_activities(db)
+    return get_overdue_activities(db, owner_filter(current_user))
 
 
 @router.get(
@@ -94,7 +97,7 @@ def upcoming_activities(
     ],
     current_user: AuthenticatedCommercialUser,
 ):
-    return get_upcoming_activities(db)
+    return get_upcoming_activities(db, owner_filter(current_user))
 
 
 @router.get(
@@ -109,6 +112,8 @@ def customer_activities(
     ],
     current_user: AuthenticatedCommercialUser,
 ):
+    require_customer(db, current_user, customer_id)
+
     try:
         return get_activities_by_customer(
             db,
@@ -133,6 +138,12 @@ def opportunity_activities(
     ],
     current_user: AuthenticatedCommercialUser,
 ):
+    opportunity = get_opportunity_by_id(db, opportunity_id)
+    if opportunity:
+        require_customer(
+            db, current_user, opportunity.customer_id, "Oportunidad no encontrada."
+        )
+
     try:
         return get_activities_by_opportunity(
             db,
@@ -167,6 +178,7 @@ def get_activity(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Actividad no encontrada.",
         )
+    require_customer(db, current_user, activity.customer_id, "Actividad no encontrada.")
 
     return activity
 
@@ -184,6 +196,8 @@ def create_new_activity(
     ],
     current_user: AuthenticatedCommercialUser,
 ):
+    require_customer(db, current_user, payload.customer_id)
+
     try:
         return create_activity(
             db,
@@ -220,6 +234,9 @@ def edit_activity(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Actividad no encontrada.",
         )
+    require_customer(db, current_user, activity.customer_id, "Actividad no encontrada.")
+
+    require_customer(db, current_user, payload.customer_id)
 
     try:
         return update_activity(
@@ -257,6 +274,7 @@ def remove_activity(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Actividad no encontrada.",
         )
+    require_customer(db, current_user, activity.customer_id, "Actividad no encontrada.")
 
     delete_activity(
         db,

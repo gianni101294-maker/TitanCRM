@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.models.customer import Customer
 from app.models.quote import Quote
+from app.models.user import User
 from app.schemas.customer import CustomerCreate, CustomerUpdate
 
 
@@ -36,20 +37,31 @@ def get_customer_by_email(
 
 def get_customers(
     db: Session,
+    owner_id: int | None = None,
 ) -> list[Customer]:
     statement = select(Customer).order_by(
         Customer.id.desc(),
     )
+
+    if owner_id is not None:
+        statement = statement.where(Customer.owner_id == owner_id)
 
     return list(
         db.scalars(statement).all(),
     )
 
 
+def check_owner(db: Session, owner_id: int | None) -> None:
+    if owner_id is not None and db.get(User, owner_id) is None:
+        raise ValueError("El vendedor indicado no existe.")
+
+
 def create_customer(
     db: Session,
     payload: CustomerCreate,
 ) -> Customer:
+    check_owner(db, payload.owner_id)
+
     existing_customer = get_customer_by_email(
         db,
         payload.email,
@@ -66,6 +78,8 @@ def create_customer(
         email=normalize_email(payload.email),
         phone=payload.phone.strip(),
         is_active=payload.is_active,
+        owner_id=payload.owner_id,
+        markup_percent=payload.markup_percent,
     )
 
     db.add(customer)
@@ -83,6 +97,8 @@ def update_customer(
     update_data = payload.model_dump(
         exclude_unset=True,
     )
+
+    check_owner(db, update_data.get("owner_id"))
 
     if "email" in update_data:
         email = normalize_email(

@@ -5,7 +5,6 @@ import {
   type MouseEvent,
 } from "react";
 import {
-  AccountCircle,
   Menu as MenuIcon,
   NotificationsNone,
   Search,
@@ -14,7 +13,6 @@ import {
 } from "@mui/icons-material";
 import {
   AppBar,
-  Avatar,
   Badge,
   Box,
   CircularProgress,
@@ -34,6 +32,7 @@ import {
   getActivities,
   type Activity,
 } from "@/features/activities";
+import { AccountMenu } from "./AccountMenu";
 import { GlobalSearchDialog } from "@/features/search";
 import { SearchBar } from "@/features/search";
 
@@ -393,7 +392,7 @@ export function Topbar({
               },
             }}
           >
-            Gestiona tu operación comercial
+            JFG SAC, comercializaciones y fabricaciones
           </Typography>
         </Box>
 
@@ -454,25 +453,7 @@ export function Topbar({
           </IconButton>
         </Tooltip>
 
-        <Avatar
-          sx={{
-            ml: {
-              xs: 0.5,
-              sm: 1.5,
-            },
-            width: {
-              xs: 36,
-              sm: 40,
-            },
-            height: {
-              xs: 36,
-              sm: 40,
-            },
-            bgcolor: "primary.main",
-          }}
-        >
-          <AccountCircle />
-        </Avatar>
+        <AccountMenu />
 
         <Menu
           id="notifications-menu"

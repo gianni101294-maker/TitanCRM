@@ -9,11 +9,12 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableRow,
   Tooltip,
 } from "@mui/material";
+
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 
 import type {
   Opportunity,
@@ -134,7 +135,7 @@ export function OpportunityTable({
   }
 
   return (
-    <TableContainer
+    <ResponsiveTable
       sx={{
         overflowX:
           "auto",
@@ -332,6 +333,6 @@ export function OpportunityTable({
           )}
         </TableBody>
       </Table>
-    </TableContainer>
+    </ResponsiveTable>
   );
 }

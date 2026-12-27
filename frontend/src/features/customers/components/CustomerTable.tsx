@@ -8,11 +8,12 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableRow,
   Tooltip,
 } from "@mui/material";
+
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 
 import type { Customer } from "../api/customers";
 import { PERMISSIONS } from "@/features/auth/permissions";
@@ -51,11 +52,15 @@ export function CustomerTable({
     PERMISSIONS.CUSTOMERS_DELETE,
   );
 
+  const canManage = can(PERMISSIONS.COSTS_VIEW);
+
   const canShowActions =
     canEdit || canDelete;
 
   const columnCount =
-    6 + (canShowActions ? 1 : 0);
+    6 +
+    (canManage ? 1 : 0) +
+    (canShowActions ? 1 : 0);
 
   if (isLoading) {
     return (
@@ -67,7 +72,7 @@ export function CustomerTable({
   }
 
   return (
-    <TableContainer
+    <ResponsiveTable
       sx={{
         overflowX: "auto",
       }}
@@ -86,6 +91,7 @@ export function CustomerTable({
             <TableCell>Contacto</TableCell>
             <TableCell>Correo</TableCell>
             <TableCell>Teléfono</TableCell>
+            {canManage && <TableCell>Vendedor</TableCell>}
             <TableCell>Estado</TableCell>
 
             {canShowActions && (
@@ -121,6 +127,13 @@ export function CustomerTable({
               <TableCell>
                 {customer.phone}
               </TableCell>
+              {canManage && (
+                <TableCell>
+                  {customer.owner_name ?? (
+                    <Chip label="Sin asignar" size="small" color="warning" />
+                  )}
+                </TableCell>
+              )}
 
               <TableCell>
                 <Chip
@@ -204,6 +217,6 @@ export function CustomerTable({
           )}
         </TableBody>
       </Table>
-    </TableContainer>
+    </ResponsiveTable>
   );
 }

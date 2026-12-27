@@ -3,8 +3,15 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
-from app.auth.permissions import AdminUser, AuthenticatedCommercialUser
+from app.auth.permissions import (
+    AdminUser,
+    AuthenticatedCommercialUser,
+    can_view_costs,
+)
+from app.auth.scope import can_see_customer, owner_filter
 from app.database.session import get_db
+from app.models.customer import Customer
+from app.models.user import User
 from app.schemas.customer import CustomerCreate, CustomerResponse, CustomerUpdate
 from app.services.customer_service import (
     create_customer,
@@ -20,6 +27,13 @@ router = APIRouter(
 )
 
 
+def respond(customer: Customer, user: User) -> CustomerResponse:
+    response = CustomerResponse.model_validate(customer)
+    if not can_view_costs(user):
+        response.markup_percent = None
+    return response
+
+
 @router.get(
     "",
     response_model=list[CustomerResponse],
@@ -31,7 +45,10 @@ def list_customers(
     ],
     current_user: AuthenticatedCommercialUser,
 ):
-    return get_customers(db)
+    return [
+        respond(customer, current_user)
+        for customer in get_customers(db, owner_filter(current_user))
+    ]
 
 
 @router.post(
@@ -48,10 +65,11 @@ def create_new_customer(
     current_user: AuthenticatedCommercialUser,
 ):
     try:
-        return create_customer(
-            db,
-            payload,
-        )
+        # El vendedor queda como dueño de lo que registra y no fija ganancias.
+        if not can_view_costs(current_user):
+            payload.owner_id = current_user.id
+            payload.markup_percent = None
+        return respond(create_customer(db, payload), current_user)
     except ValueError as error:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -77,18 +95,21 @@ def edit_customer(
         customer_id,
     )
 
-    if not customer:
+    if not can_see_customer(current_user, customer):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Cliente no encontrado.",
         )
 
     try:
-        return update_customer(
-            db,
-            customer,
-            payload,
-        )
+        if not can_view_costs(current_user):
+            payload = CustomerUpdate(
+                **payload.model_dump(
+                    exclude_unset=True,
+                    exclude={"owner_id", "markup_percent"},
+                )
+            )
+        return respond(update_customer(db, customer, payload), current_user)
     except ValueError as error:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,

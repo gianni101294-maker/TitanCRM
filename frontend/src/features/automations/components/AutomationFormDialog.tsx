@@ -654,7 +654,7 @@ export function AutomationFormDialog({
               }}
             >
               Estos campos son opcionales. Si los
-              dejas vacíos, TitanCRM generará el
+              dejas vacíos, el CRM generará el
               título y la descripción automáticamente.
             </Typography>
 

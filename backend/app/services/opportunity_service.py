@@ -75,12 +75,18 @@ def get_user_by_id(
 
 def list_opportunities(
     db: Session,
+    owner_id: int | None = None,
 ) -> list[Opportunity]:
     statement = select(
         Opportunity,
     ).order_by(
         Opportunity.id.desc(),
     )
+
+    if owner_id is not None:
+        statement = statement.join(
+            Customer, Opportunity.customer_id == Customer.id
+        ).where(Customer.owner_id == owner_id)
 
     return list(
         db.scalars(

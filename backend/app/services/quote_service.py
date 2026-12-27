@@ -161,10 +161,14 @@ def _query():
     )
 
 
-def list_quotes(db: Session, status: str | None = None) -> list[Quote]:
+def list_quotes(
+    db: Session, status: str | None = None, owner_id: int | None = None
+) -> list[Quote]:
     query = _query().order_by(Quote.id.desc())
     if status:
         query = query.where(Quote.status == status)
+    if owner_id is not None:
+        query = query.where(Quote.customer.has(Customer.owner_id == owner_id))
     return list(db.scalars(query))
 
 

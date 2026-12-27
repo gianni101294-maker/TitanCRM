@@ -119,23 +119,26 @@ export function UserFormDialog({
             fullWidth
           />
 
-          {!user && (
-            <TextField
-              label="Contraseña"
-              type="password"
-              value={formData.password}
-              onChange={(event) =>
-                onFieldChange(
-                  "password",
-                  event.target.value,
-                )
-              }
-              disabled={isSaving}
-              required
-              helperText="Mínimo 6 caracteres"
-              fullWidth
-            />
-          )}
+          <TextField
+            label={user ? "Contraseña nueva" : "Contraseña"}
+            type="password"
+            value={formData.password}
+            onChange={(event) =>
+              onFieldChange(
+                "password",
+                event.target.value,
+              )
+            }
+            disabled={isSaving}
+            required={!user}
+            autoComplete="new-password"
+            helperText={
+              user
+                ? "Déjala vacía para no cambiarla. Mínimo 8 caracteres."
+                : "Mínimo 8 caracteres"
+            }
+            fullWidth
+          />
 
           <FormControl
             fullWidth

@@ -85,3 +85,14 @@ export async function deleteUser(
     `/users/${userId}`,
   );
 }
+
+export interface UserOption {
+  id: number;
+  full_name: string;
+  role: UserRole;
+}
+
+/** Usuarios activos para asignar clientes. Solo administradores y supervisores. */
+export async function getUserOptions() {
+  return (await client.get<UserOption[]>("/users/options")).data;
+}

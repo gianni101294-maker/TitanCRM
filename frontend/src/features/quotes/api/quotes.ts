@@ -99,6 +99,15 @@ export async function setQuoteStatus(id: number, status: QuoteStatus) {
   return (await client.patch<Quote>(`/quotes/${id}/status`, { status })).data;
 }
 
+/** Precio de venta de un material con la ganancia que corresponde al cliente. */
+export async function getPrice(productId: number, customerId: number | null) {
+  const { data } = await client.post<{ price: string; currency: Currency }>("/quotes/price", {
+    product_id: productId,
+    customer_id: customerId,
+  });
+  return data;
+}
+
 export async function deleteQuote(id: number) {
   await client.delete(`/quotes/${id}`);
 }
