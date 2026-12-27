@@ -7,12 +7,13 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableRow,
   Tooltip,
   Typography,
 } from "@mui/material";
+
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 
 import type { Activity } from "../api/activities";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -75,7 +76,7 @@ export function ActivityTable({
   }
 
   return (
-    <TableContainer
+    <ResponsiveTable
       sx={{
         overflowX: "auto",
       }}
@@ -214,6 +215,6 @@ export function ActivityTable({
           )}
         </TableBody>
       </Table>
-    </TableContainer>
+    </ResponsiveTable>
   );
 }

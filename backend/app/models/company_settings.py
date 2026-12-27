@@ -24,5 +24,7 @@ class CompanySettings(Base):
     min_markup_percent: Mapped[Decimal] = mapped_column(
         Numeric(6, 2), nullable=False, default=Decimal(0), server_default="0"
     )
+    # Ganancia para lo que no tiene regla por cliente ni por categoría.
+    default_markup_percent: Mapped[Decimal | None] = mapped_column(Numeric(6, 2))
     validity_days: Mapped[int] = mapped_column(Integer, nullable=False)
     terms: Mapped[str | None] = mapped_column(Text)

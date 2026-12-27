@@ -1,35 +1,18 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
-import {
-  CssBaseline,
-  ThemeProvider,
-  createTheme,
-} from "@mui/material";
+import { CssBaseline, ThemeProvider } from "@mui/material";
+import "@fontsource/barlow/400.css";
+import "@fontsource/barlow/500.css";
+import "@fontsource/barlow/600.css";
+import "@fontsource/barlow/700.css";
+import "@fontsource/barlow-condensed/700.css";
 
 import App from "./App";
+import { registerPwa } from "./pwa";
+import { theme } from "./theme";
 
-const theme = createTheme({
-  palette: {
-    mode: "light",
-    primary: {
-      main: "#4338ca",
-    },
-    secondary: {
-      main: "#0891b2",
-    },
-    background: {
-      default: "#f4f6f8",
-    },
-  },
-  typography: {
-    fontFamily:
-      '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
-  },
-  shape: {
-    borderRadius: 10,
-  },
-});
+registerPwa();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

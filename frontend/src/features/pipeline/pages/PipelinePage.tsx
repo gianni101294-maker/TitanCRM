@@ -34,6 +34,7 @@ export function PipelinePage() {
     handleDragOver,
     handleDragLeave,
     handleDrop,
+    moveOpportunity,
     resetDragState,
   } = usePipeline();
 
@@ -41,7 +42,7 @@ export function PipelinePage() {
     <DashboardLayout title="Pipeline">
       <PageHeader
         title="Pipeline comercial"
-        description="Arrastra las oportunidades para cambiar su etapa."
+        description="Arrastra una oportunidad o usa «Mover a» para cambiar su etapa."
       />
 
       {errorMessage && (
@@ -112,6 +113,9 @@ export function PipelinePage() {
               onDragLeave={handleDragLeave}
               onDrop={(event, targetStage) => {
                 void handleDrop(event, targetStage);
+              }}
+              onMove={(opportunity, source, target) => {
+                void moveOpportunity(opportunity, source, target);
               }}
               onDragStart={handleDragStart}
               onDragEnd={resetDragState}

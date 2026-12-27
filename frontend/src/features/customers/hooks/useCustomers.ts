@@ -14,12 +14,15 @@ import {
   type CustomerCreate,
   type CustomerUpdate,
 } from "../api/customers";
+import { getErrorMessage } from "@/utils/format";
 
 const initialForm: CustomerCreate = {
   company_name: "",
   contact_name: "",
   email: "",
   phone: "",
+  owner_id: null,
+  markup_percent: null,
 };
 
 export function useCustomers() {
@@ -109,6 +112,10 @@ export function useCustomers() {
       contact_name: customer.contact_name,
       email: customer.email,
       phone: customer.phone,
+      owner_id: customer.owner_id,
+      markup_percent: customer.markup_percent
+        ? String(Number(customer.markup_percent))
+        : null,
     });
 
     setFormError("");
@@ -124,9 +131,9 @@ export function useCustomers() {
     }
   }
 
-  function updateField(
-    field: keyof CustomerCreate,
-    value: string,
+  function updateField<K extends keyof CustomerCreate>(
+    field: K,
+    value: CustomerCreate[K],
   ) {
     setFormData((currentForm) => ({
       ...currentForm,
@@ -181,9 +188,12 @@ export function useCustomers() {
       setFormData(initialForm);
 
       return true;
-    } catch {
+    } catch (error) {
       setFormError(
-        "No se pudo guardar el cliente. Revisa los datos ingresados.",
+        getErrorMessage(
+          error,
+          "No se pudo guardar el cliente. Revisa los datos ingresados.",
+        ),
       );
 
       return false;
@@ -216,9 +226,12 @@ export function useCustomers() {
       setCustomerToDelete(null);
 
       return true;
-    } catch {
+    } catch (error) {
       setErrorMessage(
-        "No se pudo eliminar el cliente. Inténtalo nuevamente.",
+        getErrorMessage(
+          error,
+          "No se pudo eliminar el cliente. Inténtalo nuevamente.",
+        ),
       );
 
       return false;

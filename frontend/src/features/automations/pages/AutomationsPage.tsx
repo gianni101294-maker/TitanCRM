@@ -403,7 +403,7 @@ export function AutomationsPage() {
     <DashboardLayout title="Automatizaciones">
       <PageHeader
         title="Automatizaciones"
-        description="Automatiza tareas y seguimientos comerciales de TitanCRM."
+        description="Automatiza tareas y seguimientos comerciales."
         action={
           <Button
             variant="contained"

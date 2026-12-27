@@ -4,9 +4,10 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from app.auth.dependencies import require_roles
+from app.auth.permissions import AdminOrSupervisorUser
 from app.database.session import get_db
 from app.models.user import User
-from app.schemas.user import UserCreate, UserResponse, UserUpdate
+from app.schemas.user import UserCreate, UserOption, UserResponse, UserUpdate
 from app.services.user_service import (
     create_user,
     delete_user,
@@ -43,6 +44,14 @@ def list_users(
     current_user: AdminUser,
 ):
     return get_users(db)
+
+
+@router.get("/options", response_model=list[UserOption])
+def list_user_options(
+    db: Annotated[Session, Depends(get_db)], current_user: AdminOrSupervisorUser
+):
+    """Nombres para asignar clientes; no expone los demás datos de la cuenta."""
+    return [user for user in get_users(db) if user.is_active]
 
 
 @router.post(

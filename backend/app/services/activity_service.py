@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import Select, select
 from sqlalchemy.orm import Session
 
 from app.models.activity import Activity
@@ -11,6 +11,15 @@ from app.schemas.activity import (
     ActivityUpdate,
 )
 from app.services.opportunity_event_service import create_opportunity_event
+
+
+def owned(statement: Select, owner_id: int | None) -> Select:
+    """Limita a los clientes de un vendedor; None no filtra."""
+    if owner_id is None:
+        return statement
+    return statement.join(Customer, Activity.customer_id == Customer.id).where(
+        Customer.owner_id == owner_id
+    )
 
 
 def get_activity_by_id(
@@ -71,8 +80,9 @@ def get_activities(
     db: Session,
     status: str | None = None,
     activity_type: str | None = None,
+    owner_id: int | None = None,
 ) -> list[Activity]:
-    statement = select(Activity)
+    statement = owned(select(Activity), owner_id)
 
     if status is not None:
         statement = statement.where(
@@ -153,6 +163,7 @@ def get_activities_by_opportunity(
 
 def get_overdue_activities(
     db: Session,
+    owner_id: int | None = None,
 ) -> list[Activity]:
     now = datetime.now(UTC)
 
@@ -168,12 +179,13 @@ def get_overdue_activities(
     )
 
     return list(
-        db.scalars(statement).all(),
+        db.scalars(owned(statement, owner_id)).all(),
     )
 
 
 def get_upcoming_activities(
     db: Session,
+    owner_id: int | None = None,
 ) -> list[Activity]:
     now = datetime.now(UTC)
 
@@ -189,14 +201,15 @@ def get_upcoming_activities(
     )
 
     return list(
-        db.scalars(statement).all(),
+        db.scalars(owned(statement, owner_id)).all(),
     )
 
 
 def get_activity_summary(
     db: Session,
+    owner_id: int | None = None,
 ) -> dict[str, int]:
-    activities = get_activities(db)
+    activities = get_activities(db, owner_id=owner_id)
     now = datetime.now(UTC)
 
     pending = sum(

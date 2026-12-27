@@ -346,11 +346,28 @@ export function usePipeline() {
       return;
     }
 
-    const opportunityToMove =
-      draggedOpportunity;
+    const opportunity = draggedOpportunity;
 
-    const sourceStage =
-      draggedFromStage;
+    resetDragState();
+    await moveOpportunity(
+      opportunity,
+      draggedFromStage,
+      targetStage,
+    );
+  }
+
+  /** Mueve una oportunidad, al soltarla o desde el selector de la tarjeta. */
+  async function moveOpportunity(
+    opportunityToMove: Opportunity,
+    sourceStage: OpportunityStage,
+    targetStage: OpportunityStage,
+  ) {
+    if (
+      isMoving ||
+      sourceStage === targetStage
+    ) {
+      return;
+    }
 
     const previousPipeline =
       pipeline;
@@ -393,8 +410,6 @@ export function usePipeline() {
     setIsMoving(
       true,
     );
-
-    resetDragState();
 
     try {
       const updatedOpportunity =
@@ -498,6 +513,7 @@ export function usePipeline() {
     handleDragOver,
     handleDragLeave,
     handleDrop,
+    moveOpportunity,
     resetDragState,
 
     reloadPipeline,

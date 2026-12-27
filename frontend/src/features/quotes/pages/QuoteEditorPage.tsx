@@ -18,12 +18,13 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableRow,
   TextField,
   Typography,
 } from "@mui/material";
+
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
@@ -42,6 +43,7 @@ import { DashboardLayout } from "@/layouts/DashboardLayout";
 import { formatMoney, getErrorMessage, todayISO } from "@/utils/format";
 import {
   deleteQuote,
+  getPrice,
   getQuote,
   QUOTE_STATUS,
   saveQuote,
@@ -227,8 +229,15 @@ function QuoteEditor({ quoteId }: { quoteId: number | null }) {
     setIsDirty(true);
   }
 
-  function addProduct(product: Product) {
-    const price = convertPrice(Number(product.price), product.currency, header.currency, rate);
+  async function addProduct(product: Product) {
+    let quoted;
+    try {
+      quoted = await getPrice(product.id, header.customer_id);
+    } catch (failure) {
+      setError(getErrorMessage(failure, "No se pudo obtener el precio del material."));
+      return;
+    }
+    const price = convertPrice(Number(quoted.price), quoted.currency, header.currency, rate);
     if (price === null) {
       setError("Ese material está en otra moneda. Indica primero el tipo de cambio.");
       return;
@@ -545,7 +554,7 @@ function QuoteEditor({ quoteId }: { quoteId: number | null }) {
         <CardContent>
           {!readOnly && (
             <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, mb: 2, alignItems: "center" }}>
-              <ProductPicker onSelect={addProduct} />
+              <ProductPicker onSelect={(product) => void addProduct(product)} />
               <Button startIcon={<UploadFile />} variant="outlined" onClick={() => setIsImporting(true)}>
                 Cargar pedido Excel
               </Button>
@@ -599,7 +608,7 @@ function QuoteEditor({ quoteId }: { quoteId: number | null }) {
               Busca materiales en el catálogo o carga el Excel del pedido.
             </Typography>
           ) : (
-            <TableContainer sx={{ maxHeight: "70vh" }}>
+            <ResponsiveTable sx={{ maxHeight: "70vh" }}>
               <Table size="small" stickyHeader sx={{ ...lineFieldStyles, "& td": { px: 1, py: 0.5 }, "& th": { px: 1 } }}>
                 <TableHead>
                   <TableRow>
@@ -629,7 +638,7 @@ function QuoteEditor({ quoteId }: { quoteId: number | null }) {
                   ))}
                 </TableBody>
               </Table>
-            </TableContainer>
+            </ResponsiveTable>
           )}
         </CardContent>
       </Card>
@@ -686,7 +695,10 @@ function QuoteEditor({ quoteId }: { quoteId: number | null }) {
       </Box>
 
       {isImporting && (
-        <ExcelImportDialog mode="order" onClose={() => setIsImporting(false)} onRead={handleOrder} />
+        <ExcelImportDialog
+          mode="order"
+          customerId={header.customer_id}
+          onClose={() => setIsImporting(false)} onRead={handleOrder} />
       )}
 
       {pendingOrder && (

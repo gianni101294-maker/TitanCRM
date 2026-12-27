@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 
 from app.models.product import Product
 from app.schemas.product import ImportOptions
+from app.services.pricing_service import Pricing, with_markup
 
 MAX_ROWS = 20_000
 MAX_COLUMNS = 60
@@ -306,9 +307,7 @@ class _Catalog:
 def apply_markup(values: dict[str, Any], options: ImportOptions) -> None:
     """Calcula el precio de venta desde el costo si el Excel no trae precio."""
     if "price" not in values and "cost" in values and options.markup_percent is not None:
-        values["price"] = (values["cost"] * (1 + options.markup_percent / 100)).quantize(
-            UNIT_PRICE, ROUND_HALF_UP
-        )
+        values["price"] = with_markup(values["cost"], options.markup_percent)
 
 
 def import_products(db: Session, content: bytes, options: ImportOptions) -> dict[str, Any]:
@@ -388,6 +387,7 @@ def import_products(db: Session, content: bytes, options: ImportOptions) -> dict
 
 def read_order(db: Session, content: bytes, options: ImportOptions) -> dict[str, Any]:
     catalog = _Catalog(db)
+    pricing = Pricing(db, options.customer_id)
     lines: list[dict[str, Any]] = []
     issues: list[dict[str, Any]] = []
 
@@ -400,13 +400,28 @@ def read_order(db: Session, content: bytes, options: ImportOptions) -> dict[str,
             issues.append({"row": number, "message": "La cantidad es cero."})
             continue
 
-        apply_markup(values, options)
         product = catalog.find_for_order(values)
+        # Un recargo escrito a mano vale para todo el pedido; si no, el configurado.
+        markup = options.markup_percent
+        if markup is None:
+            markup = pricing.markup(product.category if product else None)
+
         price, currency, source = Decimal(0), options.currency, "none"
         if values.get("price"):
             price, currency, source = values["price"], values["currency"], "excel"
-        elif product is not None and product.price:
-            price, currency, source = product.price, product.currency, "catalog"
+        elif "cost" in values and markup is not None:
+            price, currency, source = (
+                with_markup(values["cost"], markup),
+                values["currency"],
+                "excel",
+            )
+        elif "cost" not in values and product is not None:
+            currency = product.currency
+            if options.markup_percent is not None and product.cost is not None:
+                price = with_markup(product.cost, options.markup_percent)
+            else:
+                price = pricing.price(product)
+            source = "catalog" if price else "none"
         lines.append(
             {
                 "row": number,

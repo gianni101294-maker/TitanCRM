@@ -1,6 +1,7 @@
 from datetime import datetime
+from decimal import Decimal
 
-from sqlalchemy import Boolean, DateTime, Integer, String, func
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, Numeric, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
@@ -42,6 +43,14 @@ class Customer(Base):
         default=True,
     )
 
+    # Vendedor que lo atiende. Sin asignar, solo lo ven administradores y supervisores.
+    owner_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"),
+        index=True,
+    )
+    # Ganancia sobre el costo propia de este cliente.
+    markup_percent: Mapped[Decimal | None] = mapped_column(Numeric(6, 2))
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),
@@ -58,3 +67,8 @@ class Customer(Base):
     back_populates="customer",
     cascade="all, delete-orphan",
 )
+    owner = relationship("User", lazy="joined")
+
+    @property
+    def owner_name(self) -> str | None:
+        return self.owner.full_name if self.owner else None

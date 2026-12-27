@@ -7,6 +7,10 @@ export interface Customer {
   email: string;
   phone: string;
   is_active: boolean;
+  owner_id: number | null;
+  owner_name: string | null;
+  /** Vacío si el usuario no puede ver costos. */
+  markup_percent: string | null;
   created_at: string;
 }
 
@@ -15,6 +19,8 @@ export interface CustomerCreate {
   contact_name: string;
   email: string;
   phone: string;
+  owner_id: number | null;
+  markup_percent: string | null;
 }
 
 export interface CustomerUpdate {
@@ -23,6 +29,8 @@ export interface CustomerUpdate {
   email: string;
   phone: string;
   is_active: boolean;
+  owner_id: number | null;
+  markup_percent: string | null;
 }
 
 function getAuthHeaders() {

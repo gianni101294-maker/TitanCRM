@@ -67,3 +67,16 @@ class TokenResponse(BaseModel):
 
 class LoginResponse(TokenResponse):
     user: UserResponse
+
+
+class PasswordChange(BaseModel):
+    current_password: str = Field(max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class UserOption(BaseModel):
+    id: int
+    full_name: str
+    role: UserRole
+
+    model_config = ConfigDict(from_attributes=True)

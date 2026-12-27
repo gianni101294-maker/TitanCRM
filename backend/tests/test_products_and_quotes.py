@@ -196,7 +196,7 @@ def test_read_order_with_sections_codes_and_currencies(client, login):
 
 def test_order_cost_in_quote(client, login):
     admin, sales = login("admin"), login("sales")
-    customer_id = new_customer(client, admin)
+    customer_id = new_customer(client, sales)
     product = new_product(client, admin, price="100", cost="60")
     line = {
         "product_id": product["id"],
@@ -245,7 +245,7 @@ def test_product_crud(client, login):
 
 def test_quote_totals_margin_and_hidden_costs(client, login):
     admin, sales = login("admin"), login("sales")
-    customer_id = new_customer(client, admin)
+    customer_id = new_customer(client, sales)
     product = new_product(client, admin, price="100", cost="60")
     assert client.get("/products", headers=sales).json()["items"][0]["cost"] is None
 
@@ -273,7 +273,7 @@ def test_quote_totals_margin_and_hidden_costs(client, login):
 
 def test_quote_edit_status_and_delete(client, login):
     admin, sales = login("admin"), login("sales")
-    customer_id = new_customer(client, admin)
+    customer_id = new_customer(client, sales)
     free = {"name": "Mano de obra", "quantity": "1", "unit_price": "0"}
     quote = client.post("/quotes", headers=sales, json=quote_data(customer_id, free)).json()
     url = f"/quotes/{quote['id']}"
@@ -333,7 +333,7 @@ def test_sales_cannot_send_below_minimum(client, login):
     assert client.put("/settings/company", headers=admin, json=strict).status_code == 200
     try:
         assert client.get("/settings/company", headers=sales).json()["min_markup_percent"] is None
-        customer_id = new_customer(client, admin)
+        customer_id = new_customer(client, sales)
         product = new_product(client, admin, currency="USD", price="30", cost="25")
         line = {"product_id": product["id"], "name": "Visor", "quantity": "1"}
 

@@ -16,6 +16,8 @@ import {
   Typography,
 } from "@mui/material";
 
+import logo from "@/assets/logo-jfg.jpg";
+import { BRAND } from "@/theme";
 import { login } from "../api/auth";
 import {
   getDefaultRouteForRole,
@@ -128,17 +130,27 @@ export function LoginPage() {
       sx={{
         minHeight: "100vh",
         display: "flex",
+        flexDirection: "column",
+        gap: 3,
         justifyContent: "center",
         alignItems: "center",
-        bgcolor: "#f5f5f5",
+        bgcolor: BRAND.black,
         p: 2,
       }}
     >
+      <Box
+        component="img"
+        src={logo}
+        alt="JFG SAC, comercializaciones y fabricaciones"
+        sx={{ width: "100%", maxWidth: 340, height: "auto" }}
+      />
+
       <Card
         variant="outlined"
         sx={{
           width: "100%",
           maxWidth: 420,
+          borderTop: `4px solid ${BRAND.amber}`,
           borderRadius: 3,
         }}
       >
@@ -158,23 +170,19 @@ export function LoginPage() {
         >
           <Typography
             variant="h4"
-            align="center"
-            sx={{
-              fontWeight: 800,
-              mb: 1,
-            }}
+            component="h1"
+            sx={{ fontWeight: 700, mb: 0.5 }}
           >
-            🚀 TitanCRM
+            Ingresa al CRM
           </Typography>
 
           <Typography
-            align="center"
             color="text.secondary"
             sx={{
-              mb: 4,
+              mb: 2,
             }}
           >
-            Gestión Inteligente de Clientes
+            Clientes, catálogo y cotizaciones
           </Typography>
 
           {errorMessage && (

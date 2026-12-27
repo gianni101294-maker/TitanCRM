@@ -65,7 +65,7 @@ export function UsersPage() {
     <DashboardLayout title="Usuarios">
       <PageHeader
         title="Usuarios"
-        description="Administra usuarios, roles y accesos de TitanCRM."
+        description="Administra usuarios, roles y accesos del CRM."
         action={
           <PermissionGuard
             permission={

@@ -5,9 +5,9 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from app.auth.dependencies import CurrentUser
-from app.core.security import create_access_token, verify_password
+from app.core.security import create_access_token, hash_password, verify_password
 from app.database.session import get_db
-from app.schemas.user import LoginResponse, UserResponse
+from app.schemas.user import LoginResponse, PasswordChange, UserResponse
 from app.services.user_service import get_user_by_email
 
 router = APIRouter(
@@ -79,3 +79,15 @@ def get_me(
     current_user: CurrentUser,
 ):
     return current_user
+
+
+@router.post("/change-password", status_code=status.HTTP_204_NO_CONTENT)
+def change_password(
+    payload: PasswordChange,
+    db: Annotated[Session, Depends(get_db)],
+    current_user: CurrentUser,
+):
+    if not verify_password(payload.current_password, current_user.hashed_password):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "La contraseña actual no es correcta.")
+    current_user.hashed_password = hash_password(payload.new_password)
+    db.commit()

@@ -573,7 +573,7 @@ export function ReportsPage() {
 
     exportToExcel({
       fileName:
-        `TitanCRM-Reportes-${period}`,
+        `JFG-Reportes-${period}`,
 
       sheets: [
         {
@@ -722,10 +722,10 @@ export function ReportsPage() {
 
     exportToPDF<Opportunity>({
       title:
-        "TitanCRM - Reporte de oportunidades",
+        "JFG SAC - Reporte de oportunidades",
 
       fileName:
-        `TitanCRM-Oportunidades-${period}`,
+        `JFG-Oportunidades-${period}`,
 
       rows:
         data.opportunities,
@@ -800,7 +800,7 @@ export function ReportsPage() {
 
     exportToCSV<Opportunity>({
       fileName:
-        `TitanCRM-Oportunidades-${period}`,
+        `JFG-Oportunidades-${period}`,
 
       rows:
         data.opportunities,
@@ -896,7 +896,7 @@ export function ReportsPage() {
       <PageHeader
         title="Reportes"
 
-        description="Analiza y exporta la información comercial de TitanCRM."
+        description="Analiza y exporta la información comercial de la empresa."
 
         action={
           <Stack

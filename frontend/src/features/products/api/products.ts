@@ -65,6 +65,7 @@ export interface ImportOptions {
   brand?: string | null;
   markup_percent?: string | null;
   dry_run?: boolean;
+  customer_id?: number | null;
 }
 
 export interface ImportIssue {

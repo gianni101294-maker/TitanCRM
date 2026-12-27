@@ -1,10 +1,12 @@
 import type { CompanySettings } from "@/features/settings/api/settings";
 import { formatDate, formatMoney } from "@/utils/format";
+import { loadHeaderLogo } from "./headerLogo";
 import type { Quote } from "../api/quotes";
 
 const LEFT = 14;
 const RIGHT = 196;
 const BOTTOM = 280;
+const AMBER: [number, number, number] = [255, 170, 31];
 
 /** Nunca incluye costos ni márgenes. */
 export async function downloadQuotePdf(quote: Quote, company: CompanySettings) {
@@ -14,39 +16,48 @@ export async function downloadQuotePdf(quote: Quote, company: CompanySettings) {
   ]);
   const pdf = new JsPDF({ unit: "mm", format: "a4" });
   const amount = (value: string, digits = 2) => formatMoney(value, quote.currency, digits);
-  let y = 20;
+  const header = await loadHeaderLogo();
+  const dark = header.background === "#000000";
+  const headerText = dark ? 255 : 20;
 
-  pdf.setFont("helvetica", "bold").setFontSize(15);
-  const name = pdf.splitTextToSize(company.company_name, 110) as string[];
-  pdf.text(name, LEFT, y);
-  pdf.setFontSize(12).text(`Cotización ${quote.number}`, RIGHT, y, { align: "right" });
-
-  pdf.setFont("helvetica", "normal").setFontSize(9);
+  pdf.setFont("helvetica", "normal").setFontSize(8.5);
   const contact = [
+    company.company_name,
     company.tax_id && `RUC ${company.tax_id}`,
     company.address,
     [company.phone, company.email].filter(Boolean).join("  |  "),
   ]
     .filter((line): line is string => Boolean(line))
-    .flatMap((line) => pdf.splitTextToSize(line, 110) as string[]);
-  const contactY = y + name.length * 6;
-  if (contact.length) pdf.text(contact, LEFT, contactY);
+    .flatMap((line) => pdf.splitTextToSize(line, 84) as string[]);
+
+  // Franja con el logo, como la cabecera de jfgsac.com.
+  const bandHeight = Math.max(34, 21 + contact.length * 4);
+  if (dark) pdf.setFillColor(0, 0, 0).rect(0, 0, 210, bandHeight, "F");
+  const scale = Math.min(66 / header.width, 26 / header.height);
+  const logoHeight = header.height * scale;
+  pdf.addImage(header.data, "JPEG", LEFT, (bandHeight - logoHeight) / 2, header.width * scale, logoHeight);
+  pdf.setFillColor(...AMBER).rect(0, bandHeight, 210, 1.4, "F");
+
+  pdf.setFont("helvetica", "bold").setFontSize(14).setTextColor(headerText);
+  pdf.text(`Cotización ${quote.number}`, RIGHT, 13, { align: "right" });
+  pdf.setFont("helvetica", "normal").setFontSize(8.5);
+  pdf.text(contact, RIGHT, 19, { align: "right" });
+
+  let y = bandHeight + 10;
+  pdf.setTextColor(20).setFontSize(9);
   pdf.text(
     [`Fecha: ${formatDate(quote.issue_date)}`, `Válida hasta: ${formatDate(quote.valid_until)}`],
     RIGHT,
-    y + 6,
+    y,
     { align: "right" },
   );
-  y = Math.max(contactY + contact.length * 4, y + 14);
-  pdf.setDrawColor(67, 56, 202).setLineWidth(0.6).line(LEFT, y, RIGHT, y);
-  y += 7;
 
   for (const [label, value] of [
     ["Cliente", quote.customer_name],
     ["Atención", quote.contact_name],
     ["Referencia", quote.title],
   ]) {
-    const lines = pdf.splitTextToSize(value, 150) as string[];
+    const lines = pdf.splitTextToSize(value, 110) as string[];
     pdf.setFont("helvetica", "bold").text(label, LEFT, y);
     pdf.setFont("helvetica", "normal").text(lines, LEFT + 24, y);
     y += lines.length * 4.5;
@@ -67,8 +78,8 @@ export async function downloadQuotePdf(quote: Quote, company: CompanySettings) {
       amount(item.line_total),
     ]),
     styles: { font: "helvetica", fontSize: 8, cellPadding: 1.6, textColor: [17, 24, 39] },
-    headStyles: { fillColor: [67, 56, 202], textColor: 255 },
-    alternateRowStyles: { fillColor: [246, 247, 251] },
+    headStyles: { fillColor: [20, 20, 20], textColor: 255 },
+    alternateRowStyles: { fillColor: [244, 245, 246] },
     columnStyles: {
       0: { cellWidth: 9 },
       1: { cellWidth: 24 },
@@ -112,6 +123,7 @@ export async function downloadQuotePdf(quote: Quote, company: CompanySettings) {
       if (data.row.index === totals.length - 1) {
         data.cell.styles.fontStyle = "bold";
         data.cell.styles.fontSize = 12;
+        data.cell.styles.fillColor = AMBER;
       }
     },
   });
