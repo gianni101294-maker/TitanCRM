@@ -185,6 +185,8 @@ export function Sidebar({
       <Toolbar
         sx={{
           minHeight: 72,
+          // Sin esto, en pantallas bajas se encoge y corta el logo.
+          flexShrink: 0,
           px: 2.5,
           pb: 1.5,
         }}
